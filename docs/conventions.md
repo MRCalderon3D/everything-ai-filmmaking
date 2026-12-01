@@ -81,11 +81,11 @@ render-providers.json, harnesses.json.
 video: veo, kling, runway, seedance, fal, manual · audio: elevenlabs, fal, local,
 synth · render: blender-headless, blender-mcp.
 
-**Scripts (15):** install.js, doctor.js, validate.js, sync-harnesses.js,
+**Scripts (16):** install.js, doctor.js, validate.js, sync-harnesses.js,
 create-project.js, compile-prompts.js, build-reference-plan.js,
 generate-assets.js, check-continuity.js, build-board.js, blender-run.js,
-render-budget.js, render-shots.js, frame-review.js, synth-audio.js. Shared
-helpers live in `scripts/lib/`. `blender-run.js` runs a 3D workspace's
+render-budget.js, render-shots.js, frame-review.js, synth-audio.js,
+conform-film.js. Shared helpers live in `scripts/lib/`. `blender-run.js` runs a 3D workspace's
 `3d/build.yaml` steps in headless Blender and reruns only steps whose script,
 input `.blend`, args, or upstream steps changed (state in
 `3d/.build-state.json`, logs in `3d/logs/`). `render-budget.js` renders the
@@ -102,6 +102,10 @@ shot under `3d/reviews/`. It narrows the human frame review; it does not
 replace it. `synth-audio.js` renders `audio/score.yaml` to stems,
 `audio/sfx.yaml` to effects, and `audio/mix.yaml` to a mix at the loudness
 target through the `synth` audio provider (Blender Python, no API).
+`conform-film.js` joins the rendered shot folders into one gap-free frame
+sequence and writes `edit/final/<slug>_master.mov` (ProRes 422 HQ, PCM
+24-bit) and `<slug>_delivery.mp4` (H.264 CRF 14, BT.709, AAC 320k), checking
+each file's duration with ffprobe.
 
 **Hooks (4):** validate-after-write.js, protect-approved-assets.js,
 detect-continuity-drift.js, require-cost-confirmation.js, wired by `hooks/hooks.json`.

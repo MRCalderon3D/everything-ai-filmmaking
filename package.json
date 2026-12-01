@@ -26,7 +26,8 @@
     "render:budget": "node scripts/render-budget.js",
     "render:shots": "node scripts/render-shots.js",
     "frames:review": "node scripts/frame-review.js",
-    "synth": "node scripts/synth-audio.js"
+    "synth": "node scripts/synth-audio.js",
+    "conform": "node scripts/conform-film.js"
   },
   "keywords": [
     "ai-filmmaking",
