@@ -248,6 +248,16 @@ escalates — it never quietly rescores the film.
 Orchestrates every phase with approval gates at each boundary and cost
 confirmation before every generation batch. You approve; it proceeds.
 
+## 9. Or make it in 3D
+
+Create the workspace with `--pipeline 3d`. Steps 3 to 5 stay as they are: story,
+bibles and the shot list feed the 3D build. After that the flow changes. You lock
+timing in a grey-box layout, build assets and shots as steps in `3d/build.yaml`,
+check contacts and motion with numbers instead of by eye, benchmark the render,
+run the gated final render, review the frames and conform them with the
+synthesized mix. The whole route, with the lessons from the first film made this
+way, is in [3d-animation-workflow.md](3d-animation-workflow.md).
+
 ## The rhythm to internalize
 
 1. **Bibles outrank prompts.** Fix problems upstream — in the bible, plan,

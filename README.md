@@ -129,6 +129,20 @@ height, lens, movement), blocking with eyelines, continuity (axis, screen
 direction, neighbors), required reference assets, and generation flags — see
 [schemas/shot.schema.json](schemas/shot.schema.json).
 
+## 3D animation (Blender)
+
+Set `pipeline: 3d` and the same bibles, layout and shot discipline drive a real
+Blender build instead of image and video generation. Characters, sets, rigs, shots
+and lights are versioned bpy scripts run headless (`npm run blender:run`), or you
+build live in Blender through the MCP server. The final render only starts when a
+benchmark says it fits the hour cap, every frame gets an automated review, and the
+`synth` provider composes the score and the sound effects on your machine. Full
+guide: [docs/3d-animation-workflow.md](docs/3d-animation-workflow.md).
+
+```bash
+node scripts/create-project.js --title "My Short" --workspace production-my-short --pipeline 3d
+```
+
 ## Structure
 
 ```
@@ -176,6 +190,9 @@ generation requires the provider's env var and an explicit `--live` flag:
 | manual | video | — (hand generation in any web UI, e.g. Higgsfield: the scaffold hands you prompt + reference files + frames) |
 | elevenlabs | audio | `ELEVENLABS_API_KEY` |
 | local | audio | — |
+| synth | audio | — (score, effects and mix rendered locally in Blender's Python) |
+| blender-headless | render | — (optional `BLENDER_PATH`; otherwise the newest install is used) |
+| blender-mcp | render | — (a live Blender running the MCP for Blender server) |
 
 ## Principles
 
