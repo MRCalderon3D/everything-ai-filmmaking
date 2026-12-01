@@ -151,6 +151,21 @@ def synth_ir(rt60_s, sr, predelay_ms=12.0, damping=0.35, seed=7):
     return ir / (np.sqrt(np.sum(ir ** 2) / 2.0) + 1e-12)
 
 
+def apply_fades(x, sr, fade_in_s=0.0, fade_out_s=0.0, hold_s=None):
+    """Linear-in-dB-ish (squared) fade in from the start and fade out ending at hold_s (default: the end)."""
+    x = np.array(x, dtype=np.float64, copy=True)
+    n = x.shape[-1]
+    if fade_in_s and fade_in_s > 0:
+        k = min(n, int(fade_in_s * sr))
+        x[..., :k] *= np.linspace(0.0, 1.0, k) ** 2
+    if fade_out_s and fade_out_s > 0:
+        end = n if hold_s is None else min(n, int(hold_s * sr))
+        k = min(end, int(fade_out_s * sr))
+        x[..., end - k:end] *= np.linspace(1.0, 0.0, k) ** 2
+        x[..., end:] = 0.0
+    return x
+
+
 def pan_stereo(mono, pan):
     """Constant-power pan, pan in [-1, 1]."""
     a = (pan + 1.0) * math.pi / 4.0

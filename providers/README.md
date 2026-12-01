@@ -97,8 +97,11 @@ Python: `wavio` (WAV read/write), `dsp` (filters, envelopes, noise,
 resampling, convolution reverb), `sampler` (sample maps built from file-name
 patterns such as `Inst_A#3_v2_rr1.wav`, since many free libraries ship no SFZ
 map), `score` (score-as-data to per-instrument stems, with built-in bell, pad
-and sine voices for colors a library lacks), `loudness` (BS.1770-4 integrated
-loudness and 4x-oversampled true peak), and `mix` (summing, loudness
+and sine voices for colors a library lacks; per-note `fade_in_s`/`fade_out_s`
+for swells), `sfx` (synthesized effect recipes: rain, thunder, gust with a
+crack whistle, flame flutter, wax footsteps, ignition; nothing recorded),
+`loudness` (BS.1770-4 integrated loudness and 4x-oversampled true peak read
+the way ffmpeg's ebur128 meter reads it), and `mix` (summing, loudness
 normalization, true-peak limiting). Run it through `npm run synth -- <score|sfx|mix>
 --workspace <dir> --samples <library root>`.
 

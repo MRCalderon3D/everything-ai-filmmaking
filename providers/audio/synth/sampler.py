@@ -24,8 +24,12 @@ def note_number(name):
     return n + (int(m.group(3)) + 1) * 12
 
 
-def build_map(directory, pattern, recursive=False):
-    """Regions [{path, note, dyn, rr}] for every WAV whose name matches pattern."""
+def build_map(directory, pattern, recursive=False, default_note=None):
+    """Regions [{path, note, dyn, rr}] for every WAV whose name matches pattern.
+
+    default_note: MIDI note for samples whose names carry no note (timpani hits,
+    unpitched percussion); used when the pattern has no `note` group.
+    """
     rx = re.compile(pattern)
     regions = []
     walker = os.walk(directory) if recursive else [(directory, [], os.listdir(directory))]
@@ -37,9 +41,15 @@ def build_map(directory, pattern, recursive=False):
             if not m:
                 continue
             g = m.groupdict()
+            if g.get("note"):
+                note = note_number(g["note"])
+            elif default_note is not None:
+                note = int(default_note)
+            else:
+                raise ValueError(f"{name}: pattern has no note group and no default_note was given")
             regions.append({
                 "path": os.path.join(root, name),
-                "note": note_number(g["note"]),
+                "note": note,
                 "dyn": int(g.get("dyn") or 1),
                 "rr": int(g.get("rr") or 1),
             })

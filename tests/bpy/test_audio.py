@@ -31,6 +31,23 @@ def test_true_peak_sees_inter_sample_peak():
     assert tp > -1.0, tp
 
 
+def test_true_peak_is_accurate_and_never_below_sample_peak():
+    n = np.arange(SR)
+    x = dsp.apply_fades(0.95 * np.sin(2 * np.pi * (SR / 4) * n / SR + np.pi / 4), SR, 0.01, 0.01)
+    tp = loudness.true_peak_dbtp(np.stack([x, x]), SR)
+    assert abs(tp - 20 * np.log10(0.95)) < 0.1, tp
+    # a slow sine peaks on (almost) a sample: true peak must equal the sample peak, never droop below it
+    slow = 0.5 * np.sin(2 * np.pi * 100 * n / SR)
+    sp = 20 * np.log10(np.max(np.abs(slow)))
+    tp_slow = loudness.true_peak_dbtp(np.stack([slow, slow]), SR)
+    assert sp - 0.01 <= tp_slow <= sp + 0.01, (sp, tp_slow)
+    # high in the band the interpolator must neither droop nor ring: a 15 kHz sine reads its amplitude
+    # 10 ms ramps: an abrupt start is a real transient whose reconstruction overshoots
+    hi = dsp.apply_fades(0.9 * np.sin(2 * np.pi * 15000 * n / SR + 0.3), SR, 0.01, 0.01)
+    tp_hi = loudness.true_peak_dbtp(np.stack([hi, hi]), SR)
+    assert abs(tp_hi - 20 * np.log10(0.9)) < 0.1, tp_hi
+
+
 def test_limiter_brings_true_peak_under_ceiling():
     n = np.arange(SR)
     x = 0.95 * np.sin(2 * np.pi * (SR / 4) * n / SR + np.pi / 4)
@@ -102,6 +119,75 @@ def test_mix_hits_loudness_and_ceiling():
                         os.path.join(d, "mix.wav"))
     assert abs(report["lufs"] - (-16.0)) <= 0.5, report
     assert report["dbtp"] <= -1.0, report
+
+
+def test_unpitched_samples_take_a_default_note():
+    d = tempfile.mkdtemp()
+    for name in ("Timp_Hit_v1_rr1.wav", "Timp_Hit_v3_rr1.wav"):
+        _write_sine(os.path.join(d, name), 100)
+    regions = sampler.build_map(d, r"_v(?P<dyn>\d)_rr(?P<rr>\d)", default_note=50)
+    assert {r["note"] for r in regions} == {50}
+
+
+def _centroid(x, sr):
+    mono = x.mean(axis=0)
+    spec = np.abs(np.fft.rfft(mono))
+    f = np.fft.rfftfreq(len(mono), 1 / sr)
+    return float((spec * f).sum() / (spec.sum() + 1e-12))
+
+
+def test_sfx_recipes_are_sane():
+    from synth import sfx
+    for name, params in (("rain", {"duration_s": 2.0}), ("thunder", {"duration_s": 3.0}),
+                         ("gust", {"duration_s": 2.0}), ("flame_flutter", {"duration_s": 1.5}),
+                         ("wax_step", {}), ("ignition", {})):
+        x = getattr(sfx, name)(params, SR)
+        assert x.ndim == 2 and x.shape[0] == 2 and x.shape[1] > SR // 10, name
+        assert np.all(np.isfinite(x)), name
+        assert 0.01 < np.max(np.abs(x)) <= 1.0, (name, np.max(np.abs(x)))
+    assert _centroid(sfx.thunder({"duration_s": 3.0}, SR), SR) < 400
+    assert _centroid(sfx.rain({"duration_s": 2.0}, SR), SR) > 1500
+
+
+def test_wax_step_is_short_and_gust_swells():
+    from synth import sfx
+    step = sfx.wax_step({}, SR)
+    e = np.cumsum(step.mean(axis=0) ** 2)
+    assert e[int(0.15 * SR)] / e[-1] > 0.95
+    g = sfx.gust({"duration_s": 2.0, "peak_s": 1.0}, SR).mean(axis=0)
+    rms = lambda a: float(np.sqrt(np.mean(a ** 2)))
+    assert rms(g[int(0.8 * SR):int(1.2 * SR)]) > 2 * rms(g[: int(0.2 * SR)])
+
+
+def test_sfx_render_places_cues_on_stems():
+    from synth import sfx
+    out = tempfile.mkdtemp()
+    stems = sfx.render({"sample_rate": SR, "duration_s": 3.0, "cues": [
+        {"stem": "foley", "recipe": "wax_step", "start_s": 1.0, "gain_db": -6, "pan": -0.3},
+        {"stem": "foley", "recipe": "wax_step", "start_s": 2.0, "params": {"seed": 4}},
+    ]}, out)
+    x, sr = wavio.read(stems["foley"])
+    assert abs(x.shape[1] - 3 * SR) <= 1
+    assert np.max(np.abs(x[:, : int(0.95 * SR)])) < 1e-4
+    assert np.max(np.abs(x[:, int(1.0 * SR): int(1.2 * SR)])) > 0.01
+
+
+def test_event_fades_shape_notes_and_cues():
+    from synth import sfx
+    d = tempfile.mkdtemp()
+    _write_sine(os.path.join(d, "Tone_A4_v1.wav"), 440, seconds=3.0)
+    spec = {"id": "SCORE_FADE", "sample_rate": SR, "duration_s": 3.0,
+            "instruments": [{"name": "tone", "samples": d, "pattern": r"_(?P<note>[A-G][#b]?-?\d)_v(?P<dyn>\d)"}],
+            "events": [{"instrument": "tone", "start_s": 0.0, "duration_s": 2.0, "pitch": 69, "velocity": 100,
+                        "fade_in_s": 1.0}]}
+    x, _ = wavio.read(score.render(spec, tempfile.mkdtemp())["tone"])
+    rms = lambda a: float(np.sqrt(np.mean(a ** 2)))
+    assert rms(x[:, : int(0.2 * SR)]) < 0.3 * rms(x[:, int(1.2 * SR): int(1.4 * SR)])
+    stems = sfx.render({"sample_rate": SR, "duration_s": 2.0, "cues": [
+        {"stem": "bed", "recipe": "rain", "start_s": 0.0, "params": {"duration_s": 2.0}, "fade_out_s": 1.0}]},
+        tempfile.mkdtemp())
+    y, _ = wavio.read(stems["bed"])
+    assert rms(y[:, int(1.85 * SR):]) < 0.3 * rms(y[:, : int(0.5 * SR)])
 
 
 def test_dsp_envelope_and_reverb_shapes():

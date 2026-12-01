@@ -50,8 +50,11 @@ def integrated_lufs(x, sr):
     return float(-0.691 + 10 * np.log10(power[keep].mean()))
 
 
-def _interp_kernel(factor=4, taps_per_phase=12):
-    n = factor * taps_per_phase
+def _interp_kernel(factor=4, taps_per_phase=32):
+    # 32 taps per phase (longer than the 12-tap BS.1770 reference) so transient overshoot reads
+    # the way ffmpeg's ebur128 meter reads it. Odd length: the center lands on an integer tap, so
+    # the original samples pass through unchanged (sinc zeros at every multiple of `factor`).
+    n = factor * taps_per_phase + 1
     k = np.arange(n) - (n - 1) / 2.0
     h = np.sinc(k / factor) * np.blackman(n)
     return h / h.sum() * factor

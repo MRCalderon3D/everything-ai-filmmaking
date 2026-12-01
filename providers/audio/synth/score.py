@@ -49,7 +49,8 @@ def render(spec, out_dir, reverb_rt60=2.2):
     stems = {}
     for inst in spec["instruments"]:
         name = inst["name"]
-        regions = sampler.build_map(inst["samples"], inst["pattern"], inst.get("recursive", False)) if inst.get("samples") else None
+        regions = sampler.build_map(inst["samples"], inst["pattern"], inst.get("recursive", False),
+                                    default_note=inst.get("default_note")) if inst.get("samples") else None
         dry = np.zeros((2, n))
         rr = 0
         for ev in (e for e in spec["events"] if e["instrument"] == name):
@@ -62,6 +63,9 @@ def render(spec, out_dir, reverb_rt60=2.2):
             else:
                 note = synth_voice(inst.get("synth", "sine"), int(ev["pitch"]), int(ev.get("velocity", 90)),
                                    float(ev["duration_s"]), sr, release_s=float(inst.get("release_s", 1.2)))
+            if ev.get("fade_in_s") or ev.get("fade_out_s"):
+                note = dsp.apply_fades(note, sr, float(ev.get("fade_in_s", 0)), float(ev.get("fade_out_s", 0)),
+                                       hold_s=float(ev["duration_s"]) if ev.get("fade_out_s") else None)
             end = min(n, start + note.shape[1])
             if end > start:
                 dry[:, start:end] += note[:, : end - start]
