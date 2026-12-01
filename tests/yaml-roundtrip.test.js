@@ -123,4 +123,11 @@ assert.strictEqual(yaml.stringify(yaml.parse(text)), text);
 const tricky = yaml.parse(yaml.stringify({ a: '16:9', b: 'null', c: '- dash', d: '#hash', e: 'yes: no' }));
 assert.deepStrictEqual(tricky, { a: '16:9', b: 'null', c: '- dash', d: '#hash', e: 'yes: no' });
 
+// an unknown escape in a double-quoted string keeps its backslash (regexes like "\d" must survive)
+assert.strictEqual(yaml.parse('p: "a\\d+"\n').p, 'a\\d+');
+assert.strictEqual(yaml.parse('p: "a\\\\d+"\n').p, 'a\\d+');
+// regex patterns round-trip through stringify
+const rx = { pattern: '_(?P<note>[A-G][#b]?-?\\d)_v(?P<dyn>\\d)' };
+assert.deepStrictEqual(yaml.parse(yaml.stringify(rx)), rx);
+
 console.log('yaml-roundtrip: OK');

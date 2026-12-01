@@ -57,7 +57,7 @@ const vid = manifests['video-providers.json'].providers;
 const aud = manifests['audio-providers.json'].providers;
 assert.deepStrictEqual(img.map((p) => p.id), ['fal', 'replicate', 'comfyui', 'harness-native', 'gemini']);
 assert.deepStrictEqual(vid.map((p) => p.id), ['veo', 'kling', 'runway', 'seedance', 'fal', 'manual']);
-assert.deepStrictEqual(aud.map((p) => p.id), ['elevenlabs', 'fal', 'local']);
+assert.deepStrictEqual(aud.map((p) => p.id), ['elevenlabs', 'fal', 'local', 'synth']);
 for (const p of [...img, ...vid, ...aud]) {
   assert.ok(p.file && typeof p.label === 'string' && Array.isArray(p.env) &&
     p.capabilities && typeof p.capabilities === 'object',

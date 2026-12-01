@@ -160,9 +160,9 @@ if (fs.existsSync(schemasDir) && fs.existsSync(templatesDir)) {
   r = schemaLib.validate(projectSchema, baseProject);
   assert.ok(r.valid, `project without pipeline must still validate: ${JSON.stringify(r.errors)}`);
   r = schemaLib.validate(projectSchema, Object.assign({}, baseProject, {
-    default_providers: { render: 'blender-headless' },
+    default_providers: { render: 'blender-headless', audio: 'synth' },
   }));
-  assert.ok(r.valid, `render default provider must validate: ${JSON.stringify(r.errors)}`);
+  assert.ok(r.valid, `render/synth default providers must validate: ${JSON.stringify(r.errors)}`);
 
   console.log(`schema-validator: OK (${checked} template(s) validated against repo schemas)`);
 } else {

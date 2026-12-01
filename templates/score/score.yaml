@@ -1,0 +1,32 @@
+# production/audio/score.yaml — the original score as data (pipeline: 3d or any project using the synth provider)
+# Schema: schemas/score.schema.json
+# Render stems:  npm run synth -- score --workspace <ws>
+# Instruments map sample files by name; colors a library lacks use a synth voice.
+
+id: SCORE_EXAMPLE
+sample_rate: 48000
+duration_s: 20
+tempo_bpm: 72
+key: "D minor -> F major"
+license_notes: "Instrument samples: VSCO 2 Community Edition (CC0 1.0). Every note is composed for this film."
+
+instruments:
+  - name: cellos
+    samples: "Strings/Cello Section/susvib"           # relative to the sample root (SYNTH_SAMPLE_ROOT) or absolute
+    pattern: "_(?P<note>[A-G][#b]?-?\\d)_v(?P<dyn>\\d)"
+    gain_db: -4
+    pan: 0.3
+    reverb_send: 0.35
+  - name: bells
+    synth: bell                                      # built-in voice: bell | pad | sine
+    gain_db: -10
+    pan: -0.2
+    reverb_send: 0.5
+    release_s: 2.0
+
+events:
+  - { instrument: cellos, start_s: 0.0, duration_s: 4.0, pitch: 38, velocity: 70 }
+  - { instrument: bells, start_s: 2.0, duration_s: 0.5, pitch: 81, velocity: 60 }
+
+sync_points:
+  - { frame: 96, label: "gust" }

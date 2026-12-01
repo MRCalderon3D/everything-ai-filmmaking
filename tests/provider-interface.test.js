@@ -172,7 +172,7 @@ async function main() {
   const all = listProviders();
   const providers = all.filter((p) => p.kind !== 'render');
   const renderProviders = all.filter((p) => p.kind === 'render');
-  assert.strictEqual(providers.length, 14, `expected 14 generation providers, got ${providers.length}`);
+  assert.strictEqual(providers.length, 15, `expected 15 generation providers, got ${providers.length}`);
   assert.deepStrictEqual(renderProviders.map((p) => p.id).sort(), ['blender-headless', 'blender-mcp']);
 
   const renderResults = {};
@@ -226,6 +226,18 @@ async function main() {
   const hnRecord = await harnessNative.generate(harnessNative.compile(hnPkg), { dryRun: false });
   assert.strictEqual(hnRecord.status, 'dry_run', 'harness-native must always return dry_run');
   assert.ok(hnRecord.notes && /harness/i.test(hnRecord.notes));
+
+  // synth: dry-run by default, compiles a Blender command for the requested task
+  const synth = require(path.join(ROOT, 'providers', 'audio', 'synth.js'));
+  const synthPkg = samplePackage('audio', synth);
+  synthPkg.parameters.task = 'mix';
+  synthPkg.parameters.spec_path = 'audio/mix.json';
+  synthPkg.parameters.out = 'audio/mix.wav';
+  const synthSpec = synth.compile(synthPkg, { blenderPath: 'C:/Blender/blender.exe' });
+  assert.ok(synthSpec.body.args.includes('--task') && synthSpec.body.args.includes('mix'), 'synth args carry the task');
+  assert.throws(() => synth.compile(Object.assign({}, synthPkg, { parameters: Object.assign({}, synthPkg.parameters, { task: 'sing' }) })),
+    /task must be one of/);
+  assert.strictEqual((await synth.generate(synthSpec)).status, 'dry_run');
 
   const local = require(path.join(ROOT, 'providers', 'audio', 'local.js'));
   const localRecord = await local.generate(local.compile(samplePackage('audio', local)), { dryRun: false });

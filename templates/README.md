@@ -22,6 +22,7 @@ production's, keep the structure.
 | `location/map.yaml` | `production/locations/<LOC_ID>/map.yaml` | `location-map.schema.json` |
 | `shot/shot.yaml` | `production/scenes/<SC_ID>/shots/<SH_ID>.yaml` | `shot.schema.json` |
 | `music-brief/music-brief.yaml` | `production/story/music-brief.yaml` | `music-brief.schema.json` |
+| `score/score.yaml` | `production/audio/score.yaml` | `score.schema.json` |
 | `render-job/render-job.yaml` | `production/3d/render-jobs/<RJ_ID>.yaml` (pipeline: 3d) | `render-job.schema.json` |
 | `storyboard/storyboard.md` | `production/scenes/<SC_ID>/storyboard/storyboard.md` | — (human document) |
 | `storyboard/board-manifest.yaml` | `production/scenes/<SC_ID>/storyboard/board-manifest.yaml` | — (ID-checked by validate.js) |

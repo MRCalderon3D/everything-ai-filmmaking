@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://everything-ai-filmmaking.dev/schemas/score.schema.json",
+  "title": "Score",
+  "description": "An original score as data (production/audio/score.yaml): instruments (sample-library maps or built-in synth voices) and timed note events, aligned to the picture's sync points. Rendered to per-instrument stems by the synth audio provider.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "sample_rate", "duration_s", "instruments", "events"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^SCORE_[A-Z0-9_]+$", "description": "Score ID, e.g. SCORE_WICK." },
+    "sample_rate": { "enum": [44100, 48000, 96000], "description": "Render rate; 48000 for picture." },
+    "duration_s": { "type": "number", "exclusiveMinimum": 0, "description": "Total length; stems are exactly this long." },
+    "tempo_bpm": { "type": "number", "exclusiveMinimum": 0, "description": "Nominal tempo (documentation; events are timed in seconds)." },
+    "key": { "type": "string", "description": "Tonal center(s), e.g. 'D minor -> F major'." },
+    "instruments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Stem name (file audio/stems/<name>.wav)." },
+          "samples": { "type": "string", "description": "Directory of instrument samples (absolute, or relative to the sample root). Omit for a synth voice." },
+          "pattern": { "type": "string", "description": "Regex with named groups note (required), dyn and rr (optional) applied to sample file names." },
+          "recursive": { "type": "boolean" },
+          "synth": { "enum": ["bell", "pad", "sine"], "description": "Built-in voice when no samples are given." },
+          "gain_db": { "type": "number" },
+          "pan": { "type": "number", "minimum": -1, "maximum": 1 },
+          "reverb_send": { "type": "number", "minimum": 0, "maximum": 1 },
+          "release_s": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["instrument", "start_s", "duration_s", "pitch"],
+        "properties": {
+          "instrument": { "type": "string" },
+          "start_s": { "type": "number", "minimum": 0 },
+          "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+          "pitch": { "type": "integer", "minimum": 0, "maximum": 127, "description": "MIDI note number (C4 = 60)." },
+          "velocity": { "type": "integer", "minimum": 1, "maximum": 127 },
+          "articulation": { "type": "string" }
+        }
+      }
+    },
+    "sync_points": {
+      "type": "array",
+      "description": "Picture frames the score hits (gust, lightning, ignition); copied from 3d/layout.yaml.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["frame", "label"],
+        "properties": { "frame": { "type": "integer", "minimum": 0 }, "label": { "type": "string" } }
+      }
+    },
+    "license_notes": { "type": "string", "description": "Where the instrument samples come from and their license (e.g. VSCO 2 CE, CC0)." }
+  }
+}

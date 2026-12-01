@@ -68,24 +68,24 @@ layers — never duplicated into a production-type layer.
 
 **Contexts (5):** development, preproduction, production, postproduction, review.
 
-**Schemas (16):** project, story-bible, character, wardrobe, location,
+**Schemas (17):** project, story-bible, character, wardrobe, location,
 location-map, prop, scene, beat, shot, reference-plan, prompt-package,
-continuity-state, generation-record, music-brief, render-job. Files are `schemas/<name>.schema.json`,
+continuity-state, generation-record, music-brief, render-job, score. Files are `schemas/<name>.schema.json`,
 `$id` is `https://everything-ai-filmmaking.dev/schemas/<name>.schema.json`.
 
 **Manifests (9):** profiles.json, agents.json, commands.json, skills.json,
 image-providers.json, video-providers.json, audio-providers.json,
 render-providers.json, harnesses.json.
 
-**Providers (16):** image: fal, replicate, comfyui, harness-native, gemini ·
-video: veo, kling, runway, seedance, fal, manual · audio: elevenlabs, fal, local ·
-render: blender-headless, blender-mcp.
+**Providers (17):** image: fal, replicate, comfyui, harness-native, gemini ·
+video: veo, kling, runway, seedance, fal, manual · audio: elevenlabs, fal, local,
+synth · render: blender-headless, blender-mcp.
 
-**Scripts (14):** install.js, doctor.js, validate.js, sync-harnesses.js,
+**Scripts (15):** install.js, doctor.js, validate.js, sync-harnesses.js,
 create-project.js, compile-prompts.js, build-reference-plan.js,
 generate-assets.js, check-continuity.js, build-board.js, blender-run.js,
-render-budget.js, render-shots.js, frame-review.js. Shared helpers live in
-`scripts/lib/`. `blender-run.js` runs a 3D workspace's
+render-budget.js, render-shots.js, frame-review.js, synth-audio.js. Shared
+helpers live in `scripts/lib/`. `blender-run.js` runs a 3D workspace's
 `3d/build.yaml` steps in headless Blender and reruns only steps whose script,
 input `.blend`, args, or upstream steps changed (state in
 `3d/.build-state.json`, logs in `3d/logs/`). `render-budget.js` renders the
@@ -99,7 +99,9 @@ fireflies, clipping, banding, mean luminance), flags flicker between
 consecutive frames except across cuts and inside the lighting events declared
 in `3d/layout.yaml`, and writes a findings report plus one contact sheet per
 shot under `3d/reviews/`. It narrows the human frame review; it does not
-replace it.
+replace it. `synth-audio.js` renders `audio/score.yaml` to stems,
+`audio/sfx.yaml` to effects, and `audio/mix.yaml` to a mix at the loudness
+target through the `synth` audio provider (Blender Python, no API).
 
 **Hooks (4):** validate-after-write.js, protect-approved-assets.js,
 detect-continuity-drift.js, require-cost-confirmation.js, wired by `hooks/hooks.json`.

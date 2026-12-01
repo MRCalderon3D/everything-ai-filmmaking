@@ -48,6 +48,19 @@
           "mp3"
         ]
       }
+    },
+    {
+      "id": "synth",
+      "file": "providers/audio/synth.js",
+      "label": "Local synthesis (sampler, sound-effect recipes, mixdown) in Blender Python",
+      "env": [],
+      "capabilities": {
+        "maxDurationSeconds": 600,
+        "voiceCloning": false,
+        "formats": [
+          "wav"
+        ]
+      }
     }
   ],
   "snapshot_date": "2026-07-14"

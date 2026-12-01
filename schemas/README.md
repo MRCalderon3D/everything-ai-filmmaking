@@ -14,7 +14,7 @@ file against its schema; a file that does not validate does not ship.
   vocabularies, and constrains every ID field with a `pattern` from the ID
   scheme in [docs/conventions.md](../docs/conventions.md).
 
-## Roster (16 — exhaustive, mirrors docs/conventions.md)
+## Roster (17 — exhaustive, mirrors docs/conventions.md)
 
 | Schema | Validates | Lives at |
 |---|---|---|
@@ -33,6 +33,7 @@ file against its schema; a file that does not validate does not ship.
 | `generation-record` | Provenance per generation attempt: provider, model, cost, status | `production/generations/` |
 | `continuity-state` | Axes, character/prop state, lighting, open issues per scene | `production/scenes/<SC_ID>/continuity/scene-state.yaml`, `production/continuity/` |
 | `music-brief` | Music strategy per cue: scope, tempo/energy map, lyric sync points, licensing | `production/story/music-brief.yaml` |
+| `score` | An original score as data: instruments (sample maps or synth voices), timed note events, sync points | `production/audio/score.yaml` |
 | `render-job` | One render request for a 3D project: blend file, frame range or sample frames, preset, output | `production/3d/render-jobs/` |
 
 ## ID patterns (single source: docs/conventions.md)

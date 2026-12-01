@@ -9,7 +9,7 @@ and must deep-match what each module exports.
 providers/
 ├── image/   fal.js  replicate.js  comfyui.js  harness-native.js
 ├── video/   veo.js  kling.js  runway.js  seedance.js  fal.js
-├── audio/   elevenlabs.js  fal.js  local.js
+├── audio/   elevenlabs.js  fal.js  local.js  synth.js (+ synth/ Python package)
 ├── render/  blender-headless.js  blender-mcp.js   (pipeline: 3d projects)
 └── lib/     common.js   (shared helpers: env checks, records, polling)
              render-job.js (render-job checks shared by render providers)
@@ -89,11 +89,25 @@ film-specific values live in a workspace's `3d/scripts/`. Their tests live in
 `tests/bpy/` and run through `node tests/bpy.test.js`, which skips cleanly
 when no Blender is installed.
 
+## Local audio synthesis (`synth`)
+
+`synth` renders a score, sound effects, and the final mix on your machine,
+in Blender's bundled Python, with no API. `providers/audio/synth/` holds the
+Python: `wavio` (WAV read/write), `dsp` (filters, envelopes, noise,
+resampling, convolution reverb), `sampler` (sample maps built from file-name
+patterns such as `Inst_A#3_v2_rr1.wav`, since many free libraries ship no SFZ
+map), `score` (score-as-data to per-instrument stems, with built-in bell, pad
+and sine voices for colors a library lacks), `loudness` (BS.1770-4 integrated
+loudness and 4x-oversampled true peak), and `mix` (summing, loudness
+normalization, true-peak limiting). Run it through `npm run synth -- <score|sfx|mix>
+--workspace <dir> --samples <library root>`.
+
 ## Env vars
 
 `FAL_KEY`, `REPLICATE_API_TOKEN`, `COMFYUI_HOST`, `GOOGLE_API_KEY`,
 `KLING_ACCESS_KEY` + `KLING_SECRET_KEY`, `RUNWAY_API_KEY`, `ARK_API_KEY`,
-`ELEVENLABS_API_KEY`. Optional: `BLENDER_PATH` (render providers). `npm run doctor` reports which are set (names only,
+`ELEVENLABS_API_KEY`. Optional: `BLENDER_PATH` (render and synth providers), `SYNTH_SAMPLE_ROOT`
+(default sample-library root for `synth`). `npm run doctor` reports which are set (names only,
 never values).
 
 ## Adding a provider

@@ -114,7 +114,7 @@ function unquoteDouble(s, lineNo) {
       else if (nx === '"') out += '"';
       else if (nx === '\\') out += '\\';
       else if (nx === undefined) throw parseError('dangling escape in double-quoted string', lineNo);
-      else out += nx;
+      else out += `\\${nx}`; // unknown escape: keep it literally (regexes such as "\d" survive)
     } else out += ch;
   }
   return out;
