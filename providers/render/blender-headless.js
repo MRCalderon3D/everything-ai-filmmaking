@@ -27,8 +27,11 @@ const provider = {
 
   /** render job -> request spec. Pure: no I/O. */
   compile(job, options = {}) {
+    // --factory-startup: ignore the user's add-ons and preferences so renders
+    // are reproducible and a user add-on (e.g. an MCP server) never starts here.
     const args = blenderArgs({
       blend: job.blend,
+      factoryStartup: true,
       script: RENDER_DRIVER,
       scriptArgs: ['--job', JSON.stringify(job), '--workspace', options.workspace || '.'],
     });
@@ -57,7 +60,9 @@ const provider = {
       const dir = path.resolve(workspace || process.cwd(), requestSpec.body.output_dir);
       const prefix = `${requestSpec.meta.render_job_id}_`;
       const frames = fs.existsSync(dir)
-        ? fs.readdirSync(dir).filter((f) => f.startsWith(prefix)).sort().map((f) => path.join(dir, f))
+        ? fs.readdirSync(dir)
+          .filter((f) => f.startsWith(prefix) && /\.(png|exr)$/i.test(f))
+          .sort().map((f) => path.join(dir, f))
         : [];
       record.response = { summary: `rendered ${frames.length} frame(s) in ${(result.durationMs / 1000).toFixed(1)} s` };
       return markSucceeded(record, record.response.summary, frames);

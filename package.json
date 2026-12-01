@@ -22,7 +22,9 @@
     "generate:assets": "node scripts/generate-assets.js",
     "check:continuity": "node scripts/check-continuity.js",
     "board": "node scripts/build-board.js",
-    "blender:run": "node scripts/blender-run.js"
+    "blender:run": "node scripts/blender-run.js",
+    "render:budget": "node scripts/render-budget.js",
+    "render:shots": "node scripts/render-shots.js"
   },
   "keywords": [
     "ai-filmmaking",
