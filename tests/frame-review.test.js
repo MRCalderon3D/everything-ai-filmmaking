@@ -35,4 +35,12 @@ f = flagFrames([Object.assign(clean(5), { noise_sigma: 0.02, clipped_frac: 0.01,
 assert.deepStrictEqual(f.map((x) => x.check).sort(), ['banding', 'clipping', 'noise']);
 assert.ok(f.every((x) => typeof x.value === 'number' && typeof x.limit === 'number'));
 
+// an intended flash may blow out highlights: no clipping finding inside lightning/flash events...
+const flash = { events: [{ frame_start: 159, frame_end: 166, kind: 'lightning' }] };
+assert.deepStrictEqual(flagFrames([Object.assign(clean(160), { clipped_frac: 0.11 })], opts(flash)), []);
+// ...but clipping outside the event, or inside a non-flash event (a fade), is still reported
+assert.strictEqual(flagFrames([Object.assign(clean(170), { clipped_frac: 0.11 })], opts(flash))[0].check, 'clipping');
+assert.strictEqual(flagFrames([Object.assign(clean(470), { clipped_frac: 0.11 })],
+  opts({ events: [{ frame_start: 465, frame_end: 480, kind: 'fade' }] }))[0].check, 'clipping');
+
 console.log('frame-review: OK');

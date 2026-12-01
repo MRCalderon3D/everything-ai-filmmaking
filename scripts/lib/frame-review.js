@@ -36,7 +36,10 @@ function flagFrames(stats, { cuts = [], events = [], thresholds = DEFAULT_THRESH
   const findings = [];
   for (let i = 0; i < sorted.length; i++) {
     const s = sorted[i];
+    const flashing = (events || []).some((e) => (e.kind === 'lightning' || e.kind === 'flash')
+      && s.frame >= e.frame_start && s.frame <= e.frame_end);
     for (const [key, check] of PER_FRAME) {
+      if (check === 'clipping' && flashing) continue; // an intended flash may blow out highlights
       if (typeof s[key] === 'number' && s[key] > t[key]) {
         findings.push({ frame: s.frame, check, value: s[key], limit: t[key] });
       }
