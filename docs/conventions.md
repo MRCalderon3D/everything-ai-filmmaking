@@ -88,8 +88,11 @@ generate-assets.js, check-continuity.js, build-board.js, blender-run.js,
 render-budget.js, render-shots.js, frame-review.js, synth-audio.js,
 conform-film.js. Shared helpers live in `scripts/lib/`. `blender-run.js` runs a 3D workspace's
 `3d/build.yaml` steps in headless Blender and reruns only steps whose script,
-input `.blend`, args, or upstream steps changed (state in
-`3d/.build-state.json`, logs in `3d/logs/`). `render-budget.js` renders the
+input `.blend`, declared `inputs` (files the script reads, such as
+`3d/layout.yaml`), args, or upstream steps changed (state in
+`3d/.build-state.json`, logs in `3d/logs/`). Before each run it mirrors every
+YAML file under `3d/` as JSON in `3d/.json/`, because Blender's Python has no
+YAML parser. `render-budget.js` renders the
 benchmark jobs (a few frames per shot at final settings), extrapolates the
 film's final-render time, and writes `3d/reviews/budget.json`; it exits 2
 when the estimate is over `render.budget_hours`. `render-shots.js` runs the

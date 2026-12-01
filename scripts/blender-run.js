@@ -17,7 +17,23 @@ const { ROOT } = require('./lib/fsx');
 const { parseArgs, helpIfRequested, fatal } = require('./lib/cli');
 const yaml = require('./lib/yaml');
 const { findBlender, runBlender } = require('./lib/blender');
-const { runBuild } = require('./lib/build-graph');
+const { runBuild, jsonMirrorPath } = require('./lib/build-graph');
+
+/** Mirror every YAML file under 3d/ (except build.yaml) as JSON: bpy scripts have no YAML parser. */
+function mirrorYaml(ws) {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    if (e.name.startsWith('.')) return [];
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? walk(p) : (/\.ya?ml$/i.test(e.name) ? [p] : []);
+  });
+  for (const file of walk(path.join(ws, '3d'))) {
+    const rel = path.relative(ws, file).split(path.sep).join('/');
+    if (rel === '3d/build.yaml') continue;
+    const out = path.join(ws, jsonMirrorPath(rel));
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, JSON.stringify(yaml.parse(fs.readFileSync(file, 'utf8')), null, 2));
+  }
+}
 
 const HELP = `
 blender-run.js — run 3d/build.yaml steps in headless Blender, with caching.
@@ -48,6 +64,7 @@ async function main() {
   const dryRun = Boolean(flags['dry-run']);
   if (!dryRun && !blenderPath) fatal('Blender not found: install Blender or set BLENDER_PATH');
 
+  mirrorYaml(ws);
   const started = Date.now();
   const result = await runBuild({
     steps,

@@ -4,7 +4,8 @@
  * inputs, find what is stale, and run the stale steps through headless
  * Blender. Pure planning functions; runBuild takes an injectable runner.
  *
- * Step: { name, script, blend_in?, outputs?: [paths], deps?: [names], args?: {} }
+ * Step: { name, script, blend_in?, inputs?: [paths], outputs?: [paths], deps?: [names], args?: {} }
+ * inputs are extra files a script reads (e.g. 3d/layout.yaml); they are hashed too.
  */
 
 const crypto = require('crypto');
@@ -52,7 +53,17 @@ function stepHash(step, readFile, depHashes) {
   h.update(readFile(step.script));
   if (step.blend_in) {
     h.update(`\nblend_in:${step.blend_in}\n`);
-    h.update(crypto.createHash('sha256').update(readFile(step.blend_in)).digest('hex'));
+    let content;
+    try {
+      content = crypto.createHash('sha256').update(readFile(step.blend_in)).digest('hex');
+    } catch (_) {
+      content = 'missing'; // produced by an upstream step that has not run yet
+    }
+    h.update(content);
+  }
+  for (const input of (step.inputs || []).slice().sort()) {
+    h.update(`\ninput:${input}\n`);
+    h.update(crypto.createHash('sha256').update(readFile(input)).digest('hex'));
   }
   h.update(`\nargs:${stableJson(step.args || {})}`);
   for (const d of (step.deps || []).slice().sort()) h.update(`\ndep:${d}=${depHashes[d] || ''}`);
@@ -115,6 +126,8 @@ async function runBuild(opts) {
   const { blenderArgs } = require('./blender');
   for (const name of planned) {
     const step = byName.get(name);
+    // Re-hash now: an upstream step that just ran may have produced this step's blend_in.
+    hashes[name] = stepHash(step, readFile, hashes);
     const ws = workspace || '.';
     const args = blenderArgs({
       blend: step.blend_in ? path.join(ws, step.blend_in) : null,
@@ -137,4 +150,10 @@ async function runBuild(opts) {
   return result;
 }
 
-module.exports = { orderSteps, stepHash, computeHashes, staleSteps, runBuild, stableJson };
+/** Where blender-run mirrors a 3d/ YAML file as JSON: 3d/x/y.yaml -> 3d/.json/x/y.json. */
+function jsonMirrorPath(rel) {
+  const parts = rel.split('/');
+  return ['3d', '.json', ...parts.slice(1)].join('/').replace(/\.ya?ml$/i, '.json');
+}
+
+module.exports = { jsonMirrorPath, orderSteps, stepHash, computeHashes, staleSteps, runBuild, stableJson };

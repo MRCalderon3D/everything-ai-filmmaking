@@ -55,6 +55,26 @@ files['s/wick.py'] = 'wick v1';
 const missingRig = (p) => p !== 'b/wick_rig.blend';
 assert.deepStrictEqual(staleSteps(ordered, state, hashes, missingRig), ['rig_wick', 'shot_002']);
 
+// declared inputs (e.g. 3d/layout.yaml) are part of the hash
+const withInput = [{ name: 'lay', script: 's/set.py', inputs: ['3d/layout.yaml'] }];
+files['3d/layout.yaml'] = 'frame_end: 480';
+const h1 = computeHashes(orderSteps(withInput), readFile).lay;
+files['3d/layout.yaml'] = 'frame_end: 481';
+assert.notStrictEqual(computeHashes(orderSteps(withInput), readFile).lay, h1, 'editing a declared input changes the hash');
+
+// YAML specs under 3d/ are mirrored as JSON for bpy scripts (Blender's Python has no YAML parser)
+const { jsonMirrorPath } = require('../scripts/lib/build-graph');
+assert.strictEqual(jsonMirrorPath('3d/layout.yaml'), '3d/.json/layout.json');
+assert.strictEqual(jsonMirrorPath('3d/assets/CHAR_WICK.yaml'), '3d/.json/assets/CHAR_WICK.json');
+
+// a first build plans steps whose blend_in an upstream step has not produced yet
+const fresh = [
+  { name: 'make', script: 's/set.py', outputs: ['b/new.blend'] },
+  { name: 'use', script: 's/rig.py', blend_in: 'b/new.blend', deps: ['make'] },
+];
+const firstHashes = computeHashes(orderSteps(fresh), readFile); // b/new.blend does not exist: must not throw
+assert.deepStrictEqual(staleSteps(orderSteps(fresh), {}, firstHashes, () => false), ['make', 'use']);
+
 // --- python paths reach Blender before the script ----------------------------
 const args = blenderArgs({ script: 's.py', pythonPaths: ['C:/lib'] });
 const exprAt = args.indexOf('--python-expr');
@@ -83,6 +103,14 @@ async function loop() {
   const failed = await runBuild({ steps, state: {}, readFile, exists: allExist, runner: failing, workspace: '/ws', blenderPath: 'B' });
   assert.strictEqual(failed.failed, 'char_wick');
   assert.deepStrictEqual(failed.ran, ['set_attic'], 'stops at the first failure');
+
+  // the saved hash of a downstream step reflects its blend_in as it exists after upstream ran
+  const disk = Object.assign({}, files);
+  const rf = (p) => { if (!(p in disk)) throw Object.assign(new Error(`ENOENT ${p}`), { code: 'ENOENT' }); return Buffer.from(disk[p]); };
+  const producing = async (argv) => { if (argv.some((a) => String(a).endsWith('set.py'))) disk['b/new.blend'] = 'NEW'; return { code: 0, tail: [] }; };
+  const built = await runBuild({ steps: fresh, state: {}, readFile: rf, exists: (p) => p in disk, runner: producing, workspace: '/ws', blenderPath: 'B' });
+  const again = computeHashes(orderSteps(fresh), rf);
+  assert.deepStrictEqual(staleSteps(orderSteps(fresh), built.state, again, (p) => p in disk), [], 'second run is up to date');
 
   const forced = await runBuild({ steps, state: Object.assign({}, hashes), readFile, exists: allExist, runner: fakeRunner, workspace: '/ws', blenderPath: 'B', force: true, only: 'set_attic' });
   assert.deepStrictEqual(forced.ran, ['set_attic'], '--force reruns a fresh step');
