@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://everything-ai-filmmaking.dev/schemas/layout-3d.schema.json",
+  "title": "3D Layout",
+  "description": "The locked timing of a pipeline: 3d film (production/3d/layout.yaml): every shot's frame range and camera, the cuts, the picture/audio sync points, and intended lighting events. Written after the grey-box animatic; animation, score, render jobs, and frame review all read it. scripts/lib/layout.js also checks that shots tile the range.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fps", "frame_start", "frame_end", "resolution", "shots"],
+  "properties": {
+    "fps": { "type": "number", "exclusiveMinimum": 0 },
+    "frame_start": { "type": "integer", "minimum": 0 },
+    "frame_end": { "type": "integer", "minimum": 0 },
+    "resolution": { "type": "string", "pattern": "^\\d+x\\d+$" },
+    "locked": { "type": "boolean", "description": "True once timing is locked; changes after that need a re-sync of animation and score." },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "frame_start", "frame_end", "camera", "lens_mm"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^SH_\\d{3}_\\d{3}$" },
+          "frame_start": { "type": "integer", "minimum": 0 },
+          "frame_end": { "type": "integer", "minimum": 0 },
+          "camera": { "type": "string", "minLength": 1, "description": "Camera object name in the scene." },
+          "lens_mm": { "type": "number", "exclusiveMinimum": 0 },
+          "fstop": { "type": "number", "exclusiveMinimum": 0 },
+          "dof_target": { "type": "string", "description": "Object kept in focus." },
+          "move": { "type": "string", "description": "Camera move in words (push-in, static, arc...)." },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "cuts": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "description": "First frame of every shot after the first."
+    },
+    "sync_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["frame", "label", "kind"],
+        "properties": {
+          "frame": { "type": "integer", "minimum": 0 },
+          "label": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["picture", "audio", "both"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "Intended lighting changes (lightning, flashes, fades) that frame review must not flag as flicker.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["frame_start", "frame_end", "kind"],
+        "properties": {
+          "frame_start": { "type": "integer", "minimum": 0 },
+          "frame_end": { "type": "integer", "minimum": 0 },
+          "kind": { "enum": ["lightning", "flash", "fade", "practical", "other"] },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

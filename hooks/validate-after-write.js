@@ -52,6 +52,15 @@ async function main() {
     );
     return 2;
   }
+  if (schemaName === 'layout-3d') {
+    const { checkLayout } = requireScriptsLib('layout');
+    const problems = checkLayout(doc);
+    if (problems.length) {
+      process.stderr.write(`validate-after-write: production/${rel} timing problems:\n` +
+        problems.map((p) => `  ${p}`).join('\n') + '\n');
+      return 2;
+    }
+  }
   return 0;
 }
 

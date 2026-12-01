@@ -1,0 +1,26 @@
+# production/3d/assets/<ID>.yaml — how a 3D asset is built and checked
+# Schema: schemas/asset-3d.schema.json
+
+id: CHAR_HERO
+kind: character                    # character | set | prop
+source_bible: characters/CHAR_HERO/character.yaml
+concept_refs:                      # references the model is checked against; never on screen
+  - CHAR_HERO_TURN_V01
+build:
+  method: scripted                 # scripted (3d/build.yaml step) | live (MCP session, saved .blend)
+  step: char_hero
+  script: 3d/scripts/char_hero.py
+  outputs:
+    - 3d/blend/char_hero.blend
+rig:
+  type: custom                     # none | custom | rigify
+  controls: [root, body, head, arm_L, arm_R, eye_aim]
+  shape_keys: [blink, smile, worry]
+materials:
+  - { name: skin, model: wax, notes: "random-walk SSS, roughness variation" }
+quality_checks:
+  non_manifold: 0
+  max_aspect: 4.0
+  reviewed_angles: 8
+  pose_tests: 6
+status: draft                      # draft | review | approved

@@ -1,0 +1,35 @@
+# production/3d/layout.yaml — the locked timing of a 3D film
+# Schema: schemas/layout-3d.schema.json (+ tiling check in scripts/lib/layout.js)
+# Shots must tile frame_start..frame_end with no gaps or overlaps; cuts are the
+# first frame of every shot after the first.
+
+fps: 24
+frame_start: 1
+frame_end: 156
+resolution: "1920x800"
+locked: false                      # true once the animatic timing is signed off
+
+shots:
+  - id: SH_001_001
+    frame_start: 1
+    frame_end: 84
+    camera: CAM_SH_001_001
+    lens_mm: 35
+    fstop: 2.8
+    move: "slow push-in"
+  - id: SH_001_002
+    frame_start: 85
+    frame_end: 156
+    camera: CAM_SH_001_002
+    lens_mm: 50
+    fstop: 2.0
+    dof_target: CHAR_HERO
+    move: static
+
+cuts: [85]
+
+sync_points:                       # picture/audio hits the score and effects lock to
+  - { frame: 96, label: "gust", kind: both }
+
+events:                            # intended light changes; frame review skips flicker here
+  - { frame_start: 120, frame_end: 126, kind: lightning }

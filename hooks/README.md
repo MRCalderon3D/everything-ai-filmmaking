@@ -19,7 +19,7 @@ Every handler:
 | Hook | Event | Effect |
 |---|---|---|
 | `protect-approved-assets.js` | before file write under `production/references/` | **Blocks** writes to assets marked `status: approved` in `references/manifest.yaml`. Approved masters are immutable — supersede with `_V##`. |
-| `validate-after-write.js` | after file write under `production/` | **Blocks** (exit 2) when a schema-known artifact (project, character, shot, scene, prompt package, ...) fails its schema in `schemas/`. |
+| `validate-after-write.js` | after file write under `production/` | **Blocks** (exit 2) when a schema-known artifact (project, character, shot, scene, prompt package, 3D asset, render job, score, ...) fails its schema in `schemas/`, or when `3d/layout.yaml` has gaps, overlaps, or cuts that disagree with its shots. |
 | `detect-continuity-drift.js` | after writing `production/scenes/*/shots/*.yaml` | **Warns** (exit 0) when a shot's axis, screen direction, or wardrobe drifts from the scene's `continuity/scene-state.yaml`. |
 | `require-cost-confirmation.js` | before a shell command | **Blocks** `generate-assets ... --live` without `--yes`. Dry-run first, confirm the cost estimate, then re-run with both flags. |
 

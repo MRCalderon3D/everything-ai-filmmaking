@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://everything-ai-filmmaking.dev/schemas/asset-3d.schema.json",
+  "title": "3D Asset",
+  "description": "How a 3D character, set, or prop is built and checked (production/3d/assets/<ID>.yaml): the bible it realizes, the build method (scripted steps or a live session), outputs, rig, materials, quality checks, and approval status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "source_bible", "build", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^(CHAR|LOC|PROP)_[A-Z][A-Z0-9_]*$" },
+    "kind": { "enum": ["character", "set", "prop"] },
+    "source_bible": { "type": "string", "minLength": 1, "description": "Bible file this asset realizes, e.g. characters/CHAR_WICK/character.yaml." },
+    "concept_refs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Reference asset IDs or files the model is checked against (never shown on screen)."
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "outputs"],
+      "properties": {
+        "method": { "enum": ["scripted", "live"], "description": "scripted: a 3d/build.yaml step; live: built interactively (MCP) and saved." },
+        "step": { "type": "string", "description": "build.yaml step name (scripted)." },
+        "script": { "type": "string", "description": "Script path (scripted)." },
+        "outputs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "rig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["none", "custom", "rigify"] },
+        "controls": { "type": "array", "items": { "type": "string" } },
+        "shape_keys": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" }
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "model"],
+        "properties": {
+          "name": { "type": "string" },
+          "model": { "enum": ["wax", "wood", "glass", "paper", "ceramic", "metal", "emissive", "volume", "fabric", "other"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "quality_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "non_manifold": { "type": "integer", "minimum": 0 },
+        "max_aspect": { "type": "number", "minimum": 1 },
+        "reviewed_angles": { "type": "integer", "minimum": 0 },
+        "pose_tests": { "type": "integer", "minimum": 0 },
+        "notes": { "type": "string" }
+      }
+    },
+    "status": { "enum": ["draft", "review", "approved"] }
+  }
+}

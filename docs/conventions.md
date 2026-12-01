@@ -68,9 +68,10 @@ layers — never duplicated into a production-type layer.
 
 **Contexts (5):** development, preproduction, production, postproduction, review.
 
-**Schemas (17):** project, story-bible, character, wardrobe, location,
+**Schemas (19):** project, story-bible, character, wardrobe, location,
 location-map, prop, scene, beat, shot, reference-plan, prompt-package,
-continuity-state, generation-record, music-brief, render-job, score. Files are `schemas/<name>.schema.json`,
+continuity-state, generation-record, music-brief, render-job, score,
+asset-3d, layout-3d. Files are `schemas/<name>.schema.json`,
 `$id` is `https://everything-ai-filmmaking.dev/schemas/<name>.schema.json`.
 
 **Manifests (9):** profiles.json, agents.json, commands.json, skills.json,
