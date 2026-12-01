@@ -26,6 +26,12 @@ keep them traceable to the style bible.
   the back and renders grey.
 - Large uniform surfaces SHOULD carry noise variation in roughness or color
   (`materials.add_noise_variation`). Perfectly even values read as plastic.
+- Procedural grain (wood, fiber) MUST run along the part's real grain in its local
+  coordinates. A primitive rotated at creation has local axes that differ from
+  world axes, and a ring needs coordinates that follow its circumference.
+- Fine procedural patterns MUST be checked at 100% in the closest, brightest
+  shot where they appear. High-distortion wave textures at a fine scale read
+  as knitted cloth and moire, and no frame metric flags it.
 - Emissive parts that the story treats as light sources (flames, lamps) MUST
   be paired with a real light so they light the scene.
 

@@ -38,7 +38,8 @@ turnaround can turn grey, plastic or black under a moon key.
 5. Build flames and glowing parts with `emissive`, and pair every visible
    flame with a real light so it actually lights its surroundings.
 6. Render look stills under each shot's lighting (preview preset), not only
-   in a studio. Compare against the style bible's look frames.
+   in a studio. Compare against the style bible's look frames, and check fine
+   patterns as a 100% crop of the closest shot: half-size stills hide moire.
 7. Record material names, models and notes in the asset spec.
 
 ## Outputs
@@ -57,6 +58,8 @@ turnaround can turn grey, plastic or black under a moon key.
 - Uniform roughness that makes wax, wood and ceramic all look like the same plastic.
 - An emissive flame that glows but lights nothing.
 - Judging materials only in the turnaround's studio light.
+- Grain mapped to the wrong axis because the primitive was rotated when it
+  was created, so the streaks run into the surface and the wood reads as cork.
 
 ## Related Agents
 - modeling-artist

@@ -32,7 +32,9 @@ not fixed gets written down.
 3. Open the contact sheet of every shot (`3d/reviews/<stamp>-sheets/`) and
    look for what the numbers miss: intersections, a missing object, a wrong
    pose, a light showing in glass.
-4. Open full-resolution frames around each finding and at each cut.
+4. Open full-resolution frames around each finding and at each cut, and
+   100% crops of textured surfaces (wood, fabric, paint) in the closest,
+   brightest shot. Moire and a material that reads wrong pass every metric.
 5. Trace each defect to its cause: sampling or light (lighting-td), material
    (modeling-artist), motion or contact (animator).
 6. Fix the cause, re-render only the affected frames or shots through the
@@ -54,6 +56,8 @@ not fixed gets written down.
 - Raising thresholds until the report is empty.
 - Lightning or flashes not declared in the layout, flooding the report with false flicker.
 - Re-rendering a whole shot to fix three frames.
+- Missing a procedural texture that moires or reads as the wrong material
+  (wood grain that looks like knitted cloth). The metrics stay clean.
 
 ## Related Agents
 - production-qa
