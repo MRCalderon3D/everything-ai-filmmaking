@@ -8,6 +8,7 @@ const KIND_TO_MANIFEST = {
   image: 'image-providers.json',
   video: 'video-providers.json',
   audio: 'audio-providers.json',
+  render: 'render-providers.json',
 };
 
 /** List provider manifest entries for a kind (or all kinds). */

@@ -12,6 +12,7 @@ const MANIFEST_FILES = [
   'image-providers.json',
   'video-providers.json',
   'audio-providers.json',
+  'render-providers.json',
   'profiles.json',
   'harnesses.json',
 ];
@@ -74,7 +75,7 @@ function parseConventionsRosters(root = ROOT) {
 
   // Providers line: "**Providers (12):** image: fal, ... · video: ... · audio: ..."
   const provMatch = md.match(/\*\*Providers \((\d+)\):\*\*([^.]*)\./);
-  const providers = { image: [], video: [], audio: [] };
+  const providers = { image: [], video: [], audio: [], render: [] };
   let providerCount = 0;
   if (provMatch) {
     providerCount = parseInt(provMatch[1], 10);

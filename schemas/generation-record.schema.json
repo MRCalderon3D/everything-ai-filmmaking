@@ -35,8 +35,13 @@
       "description": "Exact model identifier used."
     },
     "kind": {
-      "enum": ["image", "video", "audio"],
-      "description": "Kind of media generated."
+      "enum": ["image", "video", "audio", "render"],
+      "description": "Kind of media generated. render: frames rendered from a 3D scene by a render provider."
+    },
+    "render_job": {
+      "type": "string",
+      "pattern": "^RJ_[A-Z0-9_]+$",
+      "description": "Render job this attempt executed (kind render only; 3d/render-jobs/<id>.yaml)."
     },
     "prompt_package": {
       "type": "string",

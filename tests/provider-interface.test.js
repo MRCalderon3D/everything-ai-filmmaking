@@ -123,9 +123,78 @@ async function checkProvider(entry) {
   return mod;
 }
 
+/** A render job per schemas/render-job.schema.json. */
+function sampleRenderJob() {
+  return {
+    id: 'RJ_SH_001_002_BENCH',
+    shot: 'SH_001_002',
+    blend: '3d/blend/sh_001_002.blend',
+    frame_start: 85,
+    frame_end: 156,
+    frames: [85, 120, 156],
+    preset: 'benchmark',
+    samples: 128,
+    resolution: '1920x800',
+    format: 'png16',
+    output_dir: 'D:/eaf-wick/renders/a/SH_001_002',
+  };
+}
+
+async function checkRenderProvider(entry) {
+  const mod = require(path.join(ROOT, ...entry.file.split('/')));
+  assert.deepStrictEqual(Object.keys(mod).sort(),
+    ['capabilities', 'compile', 'env', 'generate', 'id', 'kind', 'label'].sort(),
+    `${entry.file}: must export exactly id/kind/label/env/capabilities/compile/generate`);
+  assert.strictEqual(mod.id, entry.id);
+  assert.strictEqual(mod.kind, 'render');
+  assert.deepStrictEqual(mod.env, entry.env);
+  assert.deepStrictEqual(mod.capabilities, entry.capabilities);
+  const job = sampleRenderJob();
+  const spec = mod.compile(job, { blenderPath: 'C:/Blender/blender.exe' });
+  assert.strictEqual(spec.provider, mod.id);
+  assert.strictEqual(spec.kind, 'render');
+  assert.strictEqual(spec.model, 'blender');
+  assert.ok(Array.isArray(spec.body.args), `${entry.file}: body.args must be an array`);
+  assert.deepStrictEqual(spec.body.frames, [85, 120, 156]);
+  assert.strictEqual(spec.meta.render_job_id, job.id);
+  assert.strictEqual(spec.meta.shot_id, 'SH_001_002');
+  assert.ok(spec.meta.render_job_hash);
+  assert.throws(() => mod.compile(Object.assign({}, job, { frame_end: 10 })), /frame_end/,
+    `${entry.file}: frame_end before frame_start must be rejected`);
+  const rec = await mod.generate(spec);
+  assert.strictEqual(rec.status, 'dry_run', `${entry.file}: default generate() must be dry_run`);
+  assert.strictEqual(rec.kind, 'render');
+  assert.strictEqual(rec.render_job, job.id);
+  return { mod, spec };
+}
+
 async function main() {
-  const providers = listProviders();
-  assert.strictEqual(providers.length, 14, `expected 14 providers, got ${providers.length}`);
+  const all = listProviders();
+  const providers = all.filter((p) => p.kind !== 'render');
+  const renderProviders = all.filter((p) => p.kind === 'render');
+  assert.strictEqual(providers.length, 14, `expected 14 generation providers, got ${providers.length}`);
+  assert.deepStrictEqual(renderProviders.map((p) => p.id).sort(), ['blender-headless', 'blender-mcp']);
+
+  const renderResults = {};
+  for (const entry of renderProviders) renderResults[entry.id] = await checkRenderProvider(entry);
+
+  // blender-headless: live run refuses cleanly when Blender cannot be found
+  {
+    const { mod, spec } = renderResults['blender-headless'];
+    await assert.rejects(() => mod.generate(spec, { dryRun: false, blenderPath: 'Z:/missing/blender.exe' }),
+      /BLENDER_PATH/, 'live render without a Blender binary must name BLENDER_PATH');
+    const ran = [];
+    const rec = await mod.generate(spec, { dryRun: true, runner: (...a) => ran.push(a) });
+    assert.strictEqual(ran.length, 0, 'dry-run must not spawn Blender');
+    assert.strictEqual(rec.status, 'dry_run');
+  }
+  // blender-mcp: always instructions for the harness, never a spawn
+  {
+    const { mod, spec } = renderResults['blender-mcp'];
+    const rec = await mod.generate(spec, { dryRun: false });
+    assert.strictEqual(rec.status, 'dry_run', 'blender-mcp must always return dry_run');
+    assert.ok(/execute_blender_code/.test(rec.notes || ''), 'blender-mcp notes must name execute_blender_code');
+  }
 
   for (const entry of providers) {
     await checkProvider(entry);
@@ -144,6 +213,10 @@ async function main() {
     const check = schemaLib.validate(recordSchema, rec);
     assert.ok(check.valid,
       `veo dry-run record violates generation-record.schema.json: ${JSON.stringify(check.errors.slice(0, 5))}`);
+    const renderRec = await renderResults['blender-headless'].mod.generate(renderResults['blender-headless'].spec);
+    const rcheck = schemaLib.validate(recordSchema, renderRec);
+    assert.ok(rcheck.valid,
+      `blender-headless dry-run record violates generation-record.schema.json: ${JSON.stringify(rcheck.errors.slice(0, 5))}`);
   }
 
   // no-API providers always dry_run, even when asked to run live
@@ -166,7 +239,7 @@ async function main() {
       /GOOGLE_API_KEY/, 'live mode without env must refuse');
   }
 
-  console.log('provider-interface: OK (14 providers)');
+  console.log(`provider-interface: OK (${providers.length} generation + ${renderProviders.length} render providers)`);
 }
 
 main().catch((err) => {

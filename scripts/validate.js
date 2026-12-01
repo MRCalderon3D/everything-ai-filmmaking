@@ -48,6 +48,7 @@ const SCHEMA_NAMES = [
   'project', 'story-bible', 'character', 'wardrobe', 'location',
   'location-map', 'prop', 'scene', 'beat', 'shot', 'reference-plan',
   'prompt-package', 'continuity-state', 'generation-record', 'music-brief',
+  'render-job',
 ];
 
 const AGENT_SECTIONS = ['Role', 'Responsibilities', 'Uses These Skills',
@@ -101,7 +102,7 @@ function sectionManifests(report, ctx) {
       if (extra.length) report.info(`extra: ${extra.join(', ')}`);
     }
   }
-  for (const kind of ['image', 'video', 'audio']) {
+  for (const kind of ['image', 'video', 'audio', 'render']) {
     const file = `${kind}-providers.json`;
     if (!ctx.manifests[file]) continue;
     const ids = entries(ctx.manifests, file, 'providers').map((p) => p.id);
@@ -138,7 +139,7 @@ function sectionFiles(report, ctx) {
   const lists = [
     ['agents.json', 'agents'], ['commands.json', 'commands'], ['skills.json', 'skills'],
     ['image-providers.json', 'providers'], ['video-providers.json', 'providers'],
-    ['audio-providers.json', 'providers'],
+    ['audio-providers.json', 'providers'], ['render-providers.json', 'providers'],
   ];
   let missing = 0;
   let total = 0;
@@ -342,7 +343,7 @@ function sectionTemplates(report, ctx) {
 
 function sectionProviders(report, ctx) {
   report.section('providers/ interface vs manifests');
-  const kinds = [['image', 'image-providers.json'], ['video', 'video-providers.json'], ['audio', 'audio-providers.json']];
+  const kinds = [['image', 'image-providers.json'], ['video', 'video-providers.json'], ['audio', 'audio-providers.json'], ['render', 'render-providers.json']];
   for (const [kind, manifestName] of kinds) {
     for (const entry of entries(ctx.manifests, manifestName, 'providers')) {
       const file = path.join(ctx.root, ...String(entry.file).split('/'));

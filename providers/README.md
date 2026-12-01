@@ -2,7 +2,7 @@
 
 Thin adapters for generation backends. One file per backend, one common
 interface, zero runtime dependencies (Node 18 global `fetch` for the live
-HTTP call). The rosters live in `manifests/{image,video,audio}-providers.json`
+HTTP call). The rosters live in `manifests/{image,video,audio,render}-providers.json`
 and must deep-match what each module exports.
 
 ```
@@ -10,7 +10,9 @@ providers/
 ├── image/   fal.js  replicate.js  comfyui.js  harness-native.js
 ├── video/   veo.js  kling.js  runway.js  seedance.js  fal.js
 ├── audio/   elevenlabs.js  fal.js  local.js
+├── render/  blender-headless.js  blender-mcp.js   (pipeline: 3d projects)
 └── lib/     common.js   (shared helpers: env checks, records, polling)
+             render-job.js (render-job checks shared by render providers)
 ```
 
 ## The interface (from docs/conventions.md)
@@ -65,11 +67,24 @@ module.exports = {
   always returns a `dry_run` record whose notes instruct the harness/user to
   produce the asset.
 
+## Render providers (pipeline: 3d)
+
+Render providers take a render job (`schemas/render-job.schema.json`), not a
+prompt package. `blender-headless` compiles it into a Blender command line
+(`blender -b <blend> --python render/blender/render_job.py -- --job <json>`)
+and, when run live, spawns Blender and records the frames it wrote. It needs
+no API key, only a Blender binary: `BLENDER_PATH`, or the newest
+`Blender X.Y` under `C:Program FilesBlender Foundation` on Windows.
+`blender-mcp` is for a harness connected to a live Blender through the MCP
+for Blender server: it compiles the same job into Python for the
+`execute_blender_code` tool and always returns a `dry_run` record for the
+harness to complete. Both default to dry-run, like every provider.
+
 ## Env vars
 
 `FAL_KEY`, `REPLICATE_API_TOKEN`, `COMFYUI_HOST`, `GOOGLE_API_KEY`,
 `KLING_ACCESS_KEY` + `KLING_SECRET_KEY`, `RUNWAY_API_KEY`, `ARK_API_KEY`,
-`ELEVENLABS_API_KEY`. `npm run doctor` reports which are set (names only,
+`ELEVENLABS_API_KEY`. Optional: `BLENDER_PATH` (render providers). `npm run doctor` reports which are set (names only,
 never values).
 
 ## Adding a provider

@@ -1,0 +1,16 @@
+# 3d/render-jobs/<RJ_ID>.yaml — one render request (pipeline: 3d projects)
+# Schema: schemas/render-job.schema.json
+# Compile and run with a render provider (blender-headless / blender-mcp).
+
+id: RJ_SH_001_002_BENCH            # RJ_<shot>_<PURPOSE>
+shot: SH_001_002                   # or asset: CHAR_… for turnarounds and pose tests
+blend: 3d/blend/sh_001_002.blend   # relative to the workspace root
+frame_start: 85
+frame_end: 156
+frames: [85, 120, 156]             # optional: sample frames instead of the full range
+preset: benchmark                  # preview | benchmark | final
+samples: 128                       # optional override of project.render.final_samples
+resolution: "1920x800"             # optional override of project.resolution
+format: png16                      # png16 | png8 | exr
+output_dir: renders/SH_001_002     # frames land here as <id>_####.png
+notes: "Benchmark before the final pass: first, middle and last frame."

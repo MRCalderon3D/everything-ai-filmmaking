@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://everything-ai-filmmaking.dev/schemas/render-job.schema.json",
+  "title": "Render Job",
+  "description": "What a render provider renders for a pipeline: 3d project (3d/render-jobs/<RJ_ID>.yaml): a .blend file, a frame range or frame list, and a preset. Compiled by providers/render/* into a Blender command; every run writes a generation record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "blend", "frame_start", "frame_end", "preset", "output_dir"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^RJ_[A-Z0-9_]+$",
+      "description": "Render job ID, e.g. RJ_SH_001_002_FINAL or RJ_SH_001_002_BENCH."
+    },
+    "shot": {
+      "type": "string",
+      "pattern": "^SH_\\d{3}_\\d{3}$",
+      "description": "Shot this job renders; scopes the generation record. Omit for asset turnarounds (set asset instead)."
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^(CHAR|LOC|PROP|LOOK)_[A-Z][A-Z0-9_]*$",
+      "description": "Asset this job renders (turnarounds, pose tests, look-dev stills)."
+    },
+    "blend": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path to the .blend file, relative to the workspace root."
+    },
+    "frame_start": { "type": "integer", "minimum": 0, "description": "First frame of the job's range." },
+    "frame_end": { "type": "integer", "minimum": 0, "description": "Last frame of the job's range (inclusive)." },
+    "frames": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "description": "Explicit frames to render instead of the whole range (benchmarks, review samples). Each must lie in the range."
+    },
+    "preset": {
+      "enum": ["preview", "benchmark", "final"],
+      "description": "preview: fast look (EEVEE or low samples); benchmark: final settings on sample frames, timed; final: delivery frames."
+    },
+    "samples": { "type": "integer", "minimum": 1, "description": "Overrides the project's sample count for this job." },
+    "resolution": { "type": "string", "pattern": "^\\d+x\\d+$", "description": "Overrides the project resolution, WIDTHxHEIGHT." },
+    "format": { "enum": ["png16", "png8", "exr"], "description": "Output image format (default png16)." },
+    "camera": { "type": "string", "description": "Camera object to render through; default is the scene camera." },
+    "script": { "type": "string", "description": "Optional bpy script run before rendering (shot setup), relative to the workspace root." },
+    "output_dir": { "type": "string", "minLength": 1, "description": "Directory for the rendered frames (frames are named <job-id>_####.<ext>)." },
+    "notes": { "type": "string", "description": "Why this job exists or what changed since the last one." }
+  }
+}

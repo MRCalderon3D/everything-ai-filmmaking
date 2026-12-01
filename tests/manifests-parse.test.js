@@ -95,6 +95,9 @@ assert.deepStrictEqual([...dp.video.enum].sort(), vid.map((p) => p.id).sort(),
   'project schema video providers enum != video-providers.json');
 assert.deepStrictEqual([...dp.audio.enum].sort(), aud.map((p) => p.id).sort(),
   'project schema audio providers enum != audio-providers.json');
+const rnd = manifests['render-providers.json'].providers;
+assert.deepStrictEqual([...dp.render.enum].sort(), rnd.map((p) => p.id).sort(),
+  'project schema render providers enum != render-providers.json');
 
 // harnesses
 const harnesses = manifests['harnesses.json'].harnesses;

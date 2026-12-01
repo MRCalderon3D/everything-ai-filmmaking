@@ -68,16 +68,18 @@ layers — never duplicated into a production-type layer.
 
 **Contexts (5):** development, preproduction, production, postproduction, review.
 
-**Schemas (15):** project, story-bible, character, wardrobe, location,
+**Schemas (16):** project, story-bible, character, wardrobe, location,
 location-map, prop, scene, beat, shot, reference-plan, prompt-package,
-continuity-state, generation-record, music-brief. Files are `schemas/<name>.schema.json`,
+continuity-state, generation-record, music-brief, render-job. Files are `schemas/<name>.schema.json`,
 `$id` is `https://everything-ai-filmmaking.dev/schemas/<name>.schema.json`.
 
-**Manifests (8):** profiles.json, agents.json, commands.json, skills.json,
-image-providers.json, video-providers.json, audio-providers.json, harnesses.json.
+**Manifests (9):** profiles.json, agents.json, commands.json, skills.json,
+image-providers.json, video-providers.json, audio-providers.json,
+render-providers.json, harnesses.json.
 
-**Providers (14):** image: fal, replicate, comfyui, harness-native, gemini ·
-video: veo, kling, runway, seedance, fal, manual · audio: elevenlabs, fal, local.
+**Providers (16):** image: fal, replicate, comfyui, harness-native, gemini ·
+video: veo, kling, runway, seedance, fal, manual · audio: elevenlabs, fal, local ·
+render: blender-headless, blender-mcp.
 
 **Scripts (10):** install.js, doctor.js, validate.js, sync-harnesses.js,
 create-project.js, compile-prompts.js, build-reference-plan.js,
@@ -252,7 +254,7 @@ Every file in `providers/<kind>/<id>.js` exports:
 ```js
 module.exports = {
   id: 'veo',                    // matches manifests/<kind>-providers.json
-  kind: 'video',                // 'image' | 'video' | 'audio'
+  kind: 'video',                // 'image' | 'video' | 'audio' | 'render'
   label: 'Google Veo',
   env: ['GOOGLE_API_KEY'],      // required env vars; empty for local/harness-native
   capabilities: {               // hard limits validate.js checks prompts against
@@ -273,13 +275,23 @@ module.exports = {
 generation record, calls no network) and MUST refuse to run live when a required
 env var is missing. Never log API keys.
 
+Render providers (`providers/render/`, kind `render`) take a render job
+(`schemas/render-job.schema.json`) instead of a prompt package:
+`compile(renderJob, { blenderPath, workspace })` returns a spec whose
+`body.args` is the Blender command line (or, for `blender-mcp`, `body.code`
+for the MCP `execute_blender_code` tool), and `meta` carries `render_job_id`,
+`render_job_hash`, and the shot or asset scope. `generate` follows the same
+dry-run default; live `blender-headless` refuses with a message naming
+`BLENDER_PATH` when no Blender binary is found. Records use `kind: render`
+and `render_job`.
+
 ## Manifest shapes
 
 - `agents.json` / `commands.json` / `skills.json`:
   `{ "$schema": "...", "version": 1, "<plural>": [{ "name", "file", "description", ... }] }`
   — commands entries also carry `"agents": []` and `"skills": []` mirroring the
   map above; skills entries carry `"category"`.
-- `image-providers.json` / `video-providers.json` / `audio-providers.json`:
+- `image-providers.json` / `video-providers.json` / `audio-providers.json` / `render-providers.json`:
   `{ "version": 1, "providers": [{ "id", "file", "label", "env", "capabilities" }] }`.
 - `profiles.json`: named install profiles (`full`, `writing-room`, `previs`,
   `generation`) listing included commands/agents/skills.

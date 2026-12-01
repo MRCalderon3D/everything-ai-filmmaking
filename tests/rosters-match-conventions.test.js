@@ -16,7 +16,10 @@ function asSortedSet(list) {
 assert.strictEqual(rosters.counts.agents, 17);
 assert.strictEqual(rosters.counts.commands, 22);
 assert.strictEqual(rosters.counts.skills, 23);
-assert.strictEqual(rosters.counts.providers, 14);
+assert.strictEqual(rosters.counts.providers, 16);
+assert.strictEqual(
+  ['image', 'video', 'audio', 'render'].reduce((n, k) => n + rosters.providers[k].length, 0),
+  rosters.counts.providers, 'Providers line count != names listed');
 assert.strictEqual(rosters.agents.length, 17, `parsed ${rosters.agents.length} agent names`);
 assert.strictEqual(rosters.commands.length, 22);
 assert.strictEqual(rosters.skills.length, 23);
@@ -48,6 +51,10 @@ assert.deepStrictEqual(
   asSortedSet(manifests['audio-providers.json'].providers.map((p) => p.id)),
   asSortedSet(rosters.providers.audio),
   'audio-providers.json does not match the conventions roster');
+assert.deepStrictEqual(
+  asSortedSet(manifests['render-providers.json'].providers.map((p) => p.id)),
+  asSortedSet(rosters.providers.render),
+  'render-providers.json does not match the conventions roster');
 
 // commands.json agents/skills arrays reference roster names only
 for (const c of manifests['commands.json'].commands) {
