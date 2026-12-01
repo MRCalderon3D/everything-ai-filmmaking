@@ -30,6 +30,14 @@ def test_presets_differ_in_motion_blur_and_samples():
     assert scene.cycles.samples <= 32
 
 
+def test_noise_threshold_override():
+    scene = _tiny_scene()
+    render.apply_preset(scene, "final", samples=96, noise_threshold=0.02)
+    assert abs(scene.cycles.adaptive_threshold - 0.02) < 1e-6
+    render.apply_preset(scene, "final", samples=96)
+    assert abs(scene.cycles.adaptive_threshold - 0.01) < 1e-6
+
+
 def test_add_glare_builds_compositor_bloom():
     scene = _tiny_scene()
     render.add_glare(scene, strength=0.4, threshold=1.0, size=0.6)

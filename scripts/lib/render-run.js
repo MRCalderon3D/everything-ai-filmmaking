@@ -25,7 +25,7 @@ function loadProject(ws) {
 }
 
 function readTimings(ws, job) {
-  const file = path.join(ws, job.output_dir, `${job.id}_timings.json`);
+  const file = path.resolve(ws, job.output_dir, `${job.id}_timings.json`);
   if (!fs.existsSync(file)) return null;
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }

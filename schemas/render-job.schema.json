@@ -5,7 +5,14 @@
   "description": "What a render provider renders for a pipeline: 3d project (3d/render-jobs/<RJ_ID>.yaml): a .blend file, a frame range or frame list, and a preset. Compiled by providers/render/* into a Blender command; every run writes a generation record.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "blend", "frame_start", "frame_end", "preset", "output_dir"],
+  "required": [
+    "id",
+    "blend",
+    "frame_start",
+    "frame_end",
+    "preset",
+    "output_dir"
+  ],
   "properties": {
     "id": {
       "type": "string",
@@ -27,23 +34,72 @@
       "minLength": 1,
       "description": "Path to the .blend file, relative to the workspace root."
     },
-    "frame_start": { "type": "integer", "minimum": 0, "description": "First frame of the job's range." },
-    "frame_end": { "type": "integer", "minimum": 0, "description": "Last frame of the job's range (inclusive)." },
+    "frame_start": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "First frame of the job's range."
+    },
+    "frame_end": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Last frame of the job's range (inclusive)."
+    },
     "frames": {
       "type": "array",
-      "items": { "type": "integer", "minimum": 0 },
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
       "description": "Explicit frames to render instead of the whole range (benchmarks, review samples). Each must lie in the range."
     },
     "preset": {
-      "enum": ["preview", "benchmark", "final"],
+      "enum": [
+        "preview",
+        "benchmark",
+        "final"
+      ],
       "description": "preview: fast look (EEVEE or low samples); benchmark: final settings on sample frames, timed; final: delivery frames."
     },
-    "samples": { "type": "integer", "minimum": 1, "description": "Overrides the project's sample count for this job." },
-    "resolution": { "type": "string", "pattern": "^\\d+x\\d+$", "description": "Overrides the project resolution, WIDTHxHEIGHT." },
-    "format": { "enum": ["png16", "png8", "exr"], "description": "Output image format (default png16)." },
-    "camera": { "type": "string", "description": "Camera object to render through; default is the scene camera." },
-    "script": { "type": "string", "description": "Optional bpy script run before rendering (shot setup), relative to the workspace root." },
-    "output_dir": { "type": "string", "minLength": 1, "description": "Directory for the rendered frames (frames are named <job-id>_####.<ext>)." },
-    "notes": { "type": "string", "description": "Why this job exists or what changed since the last one." }
+    "samples": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Overrides the project's sample count for this job."
+    },
+    "noise_threshold": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 0.2,
+      "description": "Adaptive-sampling noise threshold (Cycles); higher renders faster and leans more on the denoiser. Default 0.01 for final frames."
+    },
+    "resolution": {
+      "type": "string",
+      "pattern": "^\\d+x\\d+$",
+      "description": "Overrides the project resolution, WIDTHxHEIGHT."
+    },
+    "format": {
+      "enum": [
+        "png16",
+        "png8",
+        "exr"
+      ],
+      "description": "Output image format (default png16)."
+    },
+    "camera": {
+      "type": "string",
+      "description": "Camera object to render through; default is the scene camera."
+    },
+    "script": {
+      "type": "string",
+      "description": "Optional bpy script run before rendering (shot setup), relative to the workspace root."
+    },
+    "output_dir": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Directory for the rendered frames (frames are named <job-id>_####.<ext>)."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Why this job exists or what changed since the last one."
+    }
   }
 }

@@ -33,7 +33,8 @@ def run(job, workspace=".", device="OPTIX"):
         exec(compile(open(script, encoding="utf-8").read(), script, "exec"), {"__name__": "__render_setup__"})
     res = job.get("resolution")
     resolution = tuple(int(v) for v in res.split("x")) if res else (scene.render.resolution_x, scene.render.resolution_y)
-    render.apply_preset(scene, job["preset"], samples=job.get("samples"), device=device, resolution=resolution)
+    render.apply_preset(scene, job["preset"], samples=job.get("samples"), device=device, resolution=resolution,
+                        noise_threshold=job.get("noise_threshold"))
     render.set_output(scene, job.get("format", "png16"))
     out_dir = render.ensure_dir(os.path.join(workspace, job["output_dir"]))
     timings = render.render_frames(scene, frames_of(job), os.path.join(out_dir, f"{job['id']}_"))

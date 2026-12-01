@@ -36,7 +36,8 @@ def set_output(scene, fmt="png16"):
         s.color_depth = "16" if fmt == "png16" else "8"
 
 
-def apply_preset(scene, preset, samples=None, device="OPTIX", resolution=(1920, 800), percentage=100):
+def apply_preset(scene, preset, samples=None, device="OPTIX", resolution=(1920, 800), percentage=100,
+                 noise_threshold=None):
     """Configure Cycles for preview, benchmark or final frames."""
     if preset not in PRESETS:
         raise ValueError(f"preset must be one of {PRESETS}")
@@ -57,7 +58,7 @@ def apply_preset(scene, preset, samples=None, device="OPTIX", resolution=(1920, 
         scene.render.use_motion_blur = False
     else:
         c.samples = int(samples or 256)
-        c.adaptive_threshold = 0.01
+        c.adaptive_threshold = float(noise_threshold) if noise_threshold else 0.01
         c.denoiser = "OPTIX" if used and device == "OPTIX" else "OPENIMAGEDENOISE"
         c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
         scene.render.use_motion_blur = True
