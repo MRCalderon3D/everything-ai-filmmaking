@@ -30,6 +30,17 @@ def test_presets_differ_in_motion_blur_and_samples():
     assert scene.cycles.samples <= 32
 
 
+def test_add_glare_builds_compositor_bloom():
+    scene = _tiny_scene()
+    render.add_glare(scene, strength=0.4, threshold=1.0, size=0.6)
+    ng = scene.compositing_node_group
+    assert ng is not None
+    glare = next(n for n in ng.nodes if n.bl_idname == "CompositorNodeGlare")
+    assert abs(glare.inputs["Strength"].default_value - 0.4) < 1e-6
+    out = next(n for n in ng.nodes if n.bl_idname == "NodeGroupOutput")
+    assert out.inputs[0].is_linked
+
+
 def test_render_job_writes_frames_and_timings():
     scene = _tiny_scene()
     ws = tempfile.mkdtemp()

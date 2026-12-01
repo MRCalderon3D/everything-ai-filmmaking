@@ -36,6 +36,19 @@ def test_contact_sheet_grid_size():
     assert os.path.exists(out)
 
 
+def test_clearance_between_meshes():
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.01, location=(0, 0, 0))
+    a = bpy.context.active_object
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.01, location=(0.03, 0, 0))
+    b = bpy.context.active_object
+    gap = review.clearance(a, b)
+    assert not gap["intersecting"]
+    assert abs(gap["distance"] - 0.01) < 0.0006, gap
+    b.location = (0.015, 0, 0)
+    bpy.context.view_layer.update()
+    assert review.clearance(a, b)["intersecting"]
+
+
 def test_isolated_hot_pixels_are_fireflies():
     spots = [(5 + 5 * i, 10 + (i % 3) * 10) for i in range(10)]
     stats = review.frame_stats(_png("hot", 0.1, spots))

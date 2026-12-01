@@ -142,6 +142,36 @@ def turnaround(objects, out_path, views=(0, 45, 90, 180), lens_mm=85, samples=48
     return out_path
 
 
+def _bvh(obj, depsgraph):
+    from mathutils.bvhtree import BVHTree
+    ev = obj.evaluated_get(depsgraph)
+    me = ev.to_mesh()
+    mw = ev.matrix_world
+    verts = [mw @ v.co for v in me.vertices]
+    polys = [tuple(p.vertices) for p in me.polygons]
+    ev.to_mesh_clear()
+    return BVHTree.FromPolygons(verts, polys), verts
+
+
+def clearance(obj_a, obj_b, depsgraph=None, sample=4):
+    """Evaluated (deformed) surfaces: {'intersecting': bool, 'distance': min gap in meters (0 when touching)}.
+
+    The distance is measured from every `sample`-th vertex of each surface to the other surface.
+    """
+    deps = depsgraph or bpy.context.evaluated_depsgraph_get()
+    ta, va = _bvh(obj_a, deps)
+    tb, vb = _bvh(obj_b, deps)
+    if ta.overlap(tb):
+        return {"intersecting": True, "distance": 0.0}
+    best = float("inf")
+    for tree, pts in ((tb, va), (ta, vb)):
+        for p in pts[::max(1, sample)]:
+            hit = tree.find_nearest(p)
+            if hit[0] is not None:
+                best = min(best, hit[3])
+    return {"intersecting": False, "distance": best}
+
+
 def stats_from_pixels(px):
     rgb = px[..., :3]
     luma = luminance(rgb)

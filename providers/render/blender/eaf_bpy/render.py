@@ -66,6 +66,28 @@ def apply_preset(scene, preset, samples=None, device="OPTIX", resolution=(1920, 
     return scene
 
 
+def add_glare(scene, strength=0.35, threshold=1.0, size=0.5, kind="Bloom"):
+    """Compositor bloom over bright sources (flames, practicals). Blender 4.5+/5.x node-group compositor."""
+    ng = bpy.data.node_groups.new("EAF_Compositor", "CompositorNodeTree")
+    if not any(s.name == "Image" and s.in_out == "OUTPUT" for s in ng.interface.items_tree):
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = ng.nodes.new("CompositorNodeRLayers")
+    glare = ng.nodes.new("CompositorNodeGlare")
+    try:
+        glare.inputs["Type"].default_value = kind
+    except (TypeError, KeyError):
+        pass
+    glare.inputs["Strength"].default_value = float(strength)
+    glare.inputs["Threshold"].default_value = float(threshold)
+    glare.inputs["Size"].default_value = float(size)
+    out = ng.nodes.new("NodeGroupOutput")
+    ng.links.new(rl.outputs["Image"], glare.inputs["Image"])
+    ng.links.new(glare.outputs["Image"], out.inputs[0])
+    scene.compositing_node_group = ng
+    scene.render.use_compositing = True
+    return glare
+
+
 def render_frames(scene, frames, path_prefix):
     """Render each frame to <path_prefix>####.<ext>; returns [{frame, seconds, path}]."""
     out = []
