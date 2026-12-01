@@ -81,10 +81,13 @@ render-providers.json, harnesses.json.
 video: veo, kling, runway, seedance, fal, manual · audio: elevenlabs, fal, local ·
 render: blender-headless, blender-mcp.
 
-**Scripts (10):** install.js, doctor.js, validate.js, sync-harnesses.js,
+**Scripts (11):** install.js, doctor.js, validate.js, sync-harnesses.js,
 create-project.js, compile-prompts.js, build-reference-plan.js,
-generate-assets.js, check-continuity.js, build-board.js. Shared helpers live
-in `scripts/lib/`.
+generate-assets.js, check-continuity.js, build-board.js, blender-run.js.
+Shared helpers live in `scripts/lib/`. `blender-run.js` runs a 3D workspace's
+`3d/build.yaml` steps in headless Blender and reruns only steps whose script,
+input `.blend`, args, or upstream steps changed (state in
+`3d/.build-state.json`, logs in `3d/logs/`).
 
 **Hooks (4):** validate-after-write.js, protect-approved-assets.js,
 detect-continuity-drift.js, require-cost-confirmation.js, wired by `hooks/hooks.json`.

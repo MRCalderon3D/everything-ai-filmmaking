@@ -63,12 +63,16 @@ function blenderArgs({
   factoryStartup = false,
   background = true,
   pythonExitOnError = true,
+  pythonPaths = [],
 } = {}) {
   const args = [];
   if (background) args.push('-b');
   if (blend) args.push(blend);
   if (factoryStartup) args.push('--factory-startup');
   if (pythonExitOnError) args.push('--python-exit-code', '1');
+  if (pythonPaths && pythonPaths.length) {
+    args.push('--python-expr', `import sys; sys.path[0:0] = ${JSON.stringify(pythonPaths.map(String))}`);
+  }
   if (script) args.push('--python', script);
   if (scriptArgs && scriptArgs.length) args.push('--', ...scriptArgs.map(String));
   return args;

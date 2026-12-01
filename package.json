@@ -21,7 +21,8 @@
     "build:reference-plan": "node scripts/build-reference-plan.js",
     "generate:assets": "node scripts/generate-assets.js",
     "check:continuity": "node scripts/check-continuity.js",
-    "board": "node scripts/build-board.js"
+    "board": "node scripts/build-board.js",
+    "blender:run": "node scripts/blender-run.js"
   },
   "keywords": [
     "ai-filmmaking",
