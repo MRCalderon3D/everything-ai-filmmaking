@@ -112,6 +112,11 @@ async function loop() {
   const again = computeHashes(orderSteps(fresh), rf);
   assert.deepStrictEqual(staleSteps(orderSteps(fresh), built.state, again, (p) => p in disk), [], 'second run is up to date');
 
+  // every step runs with --factory-startup, also those that open a blend (no user add-ons in builds)
+  const seen = [];
+  await runBuild({ steps, state: {}, readFile, exists: allExist, runner: async (argv) => { seen.push(argv); return { code: 0, tail: [] }; }, workspace: '/ws', blenderPath: 'B', only: 'rig_wick' });
+  assert.ok(seen.length && seen.every((argv) => argv.includes('--factory-startup')), 'all build steps use --factory-startup');
+
   const forced = await runBuild({ steps, state: Object.assign({}, hashes), readFile, exists: allExist, runner: fakeRunner, workspace: '/ws', blenderPath: 'B', force: true, only: 'set_attic' });
   assert.deepStrictEqual(forced.ran, ['set_attic'], '--force reruns a fresh step');
   console.log('build-graph: OK');

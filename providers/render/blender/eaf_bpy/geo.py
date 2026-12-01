@@ -93,6 +93,96 @@ def lathe(name, profile_xy, segments=48, coll=None):
     return obj
 
 
+def _catmull_rom(points, values, steps):
+    """Interpolate points (and per-point values) through every control point."""
+    from mathutils import Vector
+    P = [Vector(p) for p in points]
+    out_p, out_v = [], []
+    n = len(P)
+    for i in range(n - 1):
+        p0 = P[i - 1] if i > 0 else P[i] + (P[i] - P[i + 1])
+        p3 = P[i + 2] if i + 2 < n else P[i + 1] + (P[i + 1] - P[i])
+        p1, p2 = P[i], P[i + 1]
+        v1, v2 = values[i], values[i + 1]
+        for s in range(steps):
+            t = s / steps
+            t2, t3 = t * t, t * t * t
+            out_p.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                                + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+            out_v.append(v1 + (v2 - v1) * (t * t * (3 - 2 * t)))
+    out_p.append(P[-1])
+    out_v.append(values[-1])
+    return out_p, out_v
+
+
+def sweep(name, points, radii, segments=16, steps=6, caps=True, cap_rings=6, coll=None):
+    """Closed tube through `points` with per-point radius; rounded hemispherical caps.
+
+    Passes through every point (Catmull-Rom), frames by parallel transport so the
+    tube never twists. Returns a smooth-shaded mesh object.
+    """
+    path, rad = _catmull_rom(points, list(radii), steps)
+    tangents = []
+    for i in range(len(path)):
+        a = path[max(0, i - 1)]
+        b = path[min(len(path) - 1, i + 1)]
+        tangents.append((b - a).normalized())
+    t0 = tangents[0]
+    helper = t0.orthogonal().normalized()
+    normals = [helper]
+    for i in range(1, len(path)):
+        prev_n = normals[-1]
+        n = prev_n - tangents[i] * prev_n.dot(tangents[i])
+        normals.append(n.normalized() if n.length > 1e-9 else prev_n)
+    verts, faces, rings = [], [], []
+
+    def ring(center, t, n, r):
+        b = t.cross(n)
+        idx = []
+        for k in range(segments):
+            a = 2 * math.pi * k / segments
+            idx.append(len(verts))
+            verts.append(tuple(center + r * (math.cos(a) * n + math.sin(a) * b)))
+        return idx
+
+    if caps:
+        for j in range(cap_rings, 0, -1):
+            phi = (math.pi / 2) * j / (cap_rings + 1)
+            rings.append(ring(path[0] - tangents[0] * rad[0] * math.sin(phi), tangents[0], normals[0], rad[0] * math.cos(phi)))
+    for p, t, n, r in zip(path, tangents, normals, rad):
+        rings.append(ring(p, t, n, r))
+    if caps:
+        for j in range(1, cap_rings + 1):
+            phi = (math.pi / 2) * j / (cap_rings + 1)
+            rings.append(ring(path[-1] + tangents[-1] * rad[-1] * math.sin(phi), tangents[-1], normals[-1], rad[-1] * math.cos(phi)))
+    for r0, r1 in zip(rings[:-1], rings[1:]):
+        for k in range(segments):
+            k2 = (k + 1) % segments
+            faces.append((r0[k], r0[k2], r1[k2], r1[k]))
+    if caps:
+        start_pole = len(verts)
+        verts.append(tuple(path[0] - tangents[0] * rad[0]))
+        end_pole = len(verts)
+        verts.append(tuple(path[-1] + tangents[-1] * rad[-1]))
+        first, last = rings[0], rings[-1]
+        for k in range(segments):
+            k2 = (k + 1) % segments
+            faces.append((start_pole, first[k2], first[k]))
+            faces.append((end_pole, last[k], last[k2]))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.validate(clean_customdata=False)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    obj = _object_from_mesh(name, mesh, coll)
+    shade_smooth(obj)
+    return obj
+
+
 def check_mesh(obj):
     """Topology report on the base mesh: non-manifold edges, degenerate faces, worst aspect."""
     bm = bmesh.new()

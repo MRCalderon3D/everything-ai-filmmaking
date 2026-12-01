@@ -10,6 +10,8 @@ frame_stats(path) -> {mean_luma, noise_sigma, firefly_count, clipped_frac, bandi
   values (smooth ramps in a clean 16-bit render almost never repeat values;
   8-bit banding repeats them in long runs).
 """
+import os
+
 import bpy
 import numpy as np
 
@@ -72,6 +74,72 @@ def contact_sheet(paths, out_path, cols=6, thumb_width=320, pixels=None):
     finally:
         bpy.data.images.remove(img)
     return cols * tw, rows * th
+
+
+def turnaround(objects, out_path, views=(0, 45, 90, 180), lens_mm=85, samples=48,
+               resolution=(1600, 640), background=(0.32, 0.32, 0.34), pose=None):
+    """Render a studio turnaround of `objects` (a list) side by side into one PNG.
+
+    Frames every view on the objects' combined bounding box; a three-point studio
+    light rig and a neutral backdrop are added to a temporary collection and removed
+    afterwards. `pose(i)` can set a pose before view i renders. Returns out_path.
+    """
+    import math
+    from mathutils import Vector
+    from . import camera as _camera, lights as _lights, render as _render
+
+    sc = bpy.context.scene
+    pts = []
+    deps = bpy.context.evaluated_depsgraph_get()
+    for o in objects:
+        ev = o.evaluated_get(deps)
+        pts += [ev.matrix_world @ Vector(c) for c in ev.bound_box]
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    center = (lo + hi) / 2
+    size = max((hi - lo).length, 1e-4)
+    tmp = bpy.data.collections.new("_turnaround")
+    sc.collection.children.link(tmp)
+    made = [
+        # power scales with distance squared (lights sit ~3 object-sizes away)
+        _lights.area("_key", (1.0, 0.97, 0.92), 900 * size * size, size, center + Vector((-1.5, -2.0, 1.6)) * size, coll=tmp),
+        _lights.area("_fill", (0.85, 0.9, 1.0), 260 * size * size, size * 1.5, center + Vector((2.0, -1.5, 0.6)) * size, coll=tmp),
+        _lights.area("_rim", (1.0, 1.0, 1.0), 650 * size * size, size, center + Vector((0.5, 2.2, 1.4)) * size, coll=tmp),
+    ]
+    for l in made:
+        _camera.look_at(l, center)
+    old_world = sc.world
+    sc.world = bpy.data.worlds.new("_turnaround_world")
+    _lights.world_color(background, 1.0)
+    cam = _camera.make("_turn_cam", lens_mm, coll=tmp)
+    cam.data.dof.use_dof = False
+    cam.data.clip_start = size * 0.01
+    old_cam = sc.camera
+    sc.camera = cam
+    dist = size * lens_mm / 36.0 * 1.1
+    _render.apply_preset(sc, "preview", samples=samples, resolution=(resolution[0] // len(views), resolution[1]))
+    sc.render.film_transparent = False
+    tiles = []
+    folder = os.path.dirname(out_path)
+    for i, ang in enumerate(views):
+        if pose:
+            pose(i)
+        a = math.radians(ang)
+        cam.location = center + Vector((math.sin(a) * dist, -math.cos(a) * dist, size * 0.12))
+        _camera.look_at(cam, center)
+        tile = os.path.join(folder, f"_turn_{i}.png")
+        sc.render.filepath = tile
+        bpy.ops.render.render(write_still=True)
+        tiles.append(tile)
+    contact_sheet(tiles, out_path, cols=len(views), thumb_width=resolution[0] // len(views))
+    for t in tiles:
+        os.remove(t)
+    for o in list(tmp.objects):
+        bpy.data.objects.remove(o)
+    bpy.data.collections.remove(tmp)
+    sc.camera = old_cam
+    sc.world = old_world
+    return out_path
 
 
 def stats_from_pixels(px):

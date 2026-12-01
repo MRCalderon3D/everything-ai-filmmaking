@@ -18,6 +18,20 @@ def test_open_mesh_reports_non_manifold():
     assert geo.check_mesh(obj)["non_manifold"] == 4
 
 
+def test_sweep_tube_follows_points_and_is_closed():
+    pts = [(0, 0, 0), (0, 0.001, -0.01), (0.003, 0.002, -0.02), (0.003, 0.002, -0.03)]
+    obj = geo.sweep("tube", pts, [0.001, 0.0015, 0.002, 0.0025], segments=16, steps=4)
+    report = geo.check_mesh(obj)
+    assert report["non_manifold"] == 0, report
+    zs = [v.co.z for v in obj.data.vertices]
+    # spans the path plus the rounded caps (radius at each end)
+    assert abs(max(zs) - 0.001) < 0.0004 and abs(min(zs) - (-0.03 - 0.0025)) < 0.0006, (max(zs), min(zs))
+    # every ring vertex sits at its interpolated radius from the path: check the last point's ring
+    import math
+    far = [v.co for v in obj.data.vertices if abs(v.co.z + 0.03) < 1e-5]
+    assert far and all(abs(math.hypot(c.x - 0.003, c.y - 0.002) - 0.0025) < 2e-4 for c in far)
+
+
 def test_lathe_closed_profile_is_manifold():
     profile = [(0.0, 0.0), (1.0, 0.0), (1.0, 2.0), (0.0, 2.0)]
     obj = geo.lathe("vase", profile, segments=24)

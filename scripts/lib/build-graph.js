@@ -133,7 +133,7 @@ async function runBuild(opts) {
       blend: step.blend_in ? path.join(ws, step.blend_in) : null,
       script: path.join(ws, step.script),
       scriptArgs: ['--workspace', ws, '--step', name, '--args', JSON.stringify(step.args || {})],
-      factoryStartup: !step.blend_in,
+      factoryStartup: true, // user add-ons never load in builds (an MCP add-on would start a server)
       pythonPaths: opts.pythonPaths || [],
     });
     const logFile = opts.logDir ? path.join(opts.logDir, `${name}.log`) : null;
