@@ -14,6 +14,7 @@ normative: MUST, SHOULD, and NEVER carry their RFC-2119 meanings.
 | `image/` | Keyframe and still generation | image-generation |
 | `video/` | Clip generation and motion design | video-generation, motion-language, clip-boundaries |
 | `audio/` | Dialogue, music, and sound work | dialogue, music, sound-effects |
+| `3d/` | Only when `pipeline: 3d`: modeling, rigging, animation, lighting, rendering | modeling, look-development, rigging, animation, lighting-rendering, render-budget |
 | `cinema/` | Only when `production_type: cinema` | long-form-grammar |
 | `commercial/` | Only when `production_type: commercial` | platform-deliverables, message-discipline |
 
@@ -36,7 +37,11 @@ normative: MUST, SHOULD, and NEVER carry their RFC-2119 meanings.
    `production/project.yaml` (default: cinema). They hold only what is
    specific to each mode; craft shared by both belongs in the common and
    domain layers, never duplicated into a production-type layer.
-6. **Contexts frame, rules govern.** `contexts/` files describe the current
+6. **`3d/` loads with the pipeline.** When `project.yaml` sets
+   `pipeline: 3d`, every task that builds, animates, lights or renders in
+   Blender loads `3d/` on top of `visual/`. It is a domain layer and works
+   with either production type. Generative projects never load it.
+7. **Contexts frame, rules govern.** `contexts/` files describe the current
    production phase; they select emphasis, never override policy.
 
 ## Rule format
@@ -49,6 +54,6 @@ human review.
 
 ## Roster
 
-The rule roster is exhaustive (26 rules). Do not add, remove, or rename rules
-without updating `docs/conventions.md` and the manifests; `npm run validate`
+The rule roster in `docs/conventions.md` is exhaustive. Do not add, remove,
+or rename rules without updating it and the manifests; `npm run validate`
 cross-checks the roster.

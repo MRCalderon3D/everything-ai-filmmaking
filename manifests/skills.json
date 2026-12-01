@@ -139,6 +139,72 @@
       "file": "skills/performance-direction/SKILL.md",
       "description": "Direct character acting as playable, visible behavior — verbs not adjectives, restraint over grimace — so generated performances read human instead of cartoon.",
       "category": "production"
+    },
+    {
+      "name": "3d-modeling",
+      "file": "skills/3d-modeling/SKILL.md",
+      "description": "Model characters, sets, and props in Blender from code at real scale, with mesh checks and turnarounds.",
+      "category": "visual"
+    },
+    {
+      "name": "look-development",
+      "file": "skills/look-development/SKILL.md",
+      "description": "Build materials that hold up under the film's lights (wax, glass, wood, emissive flame) and check them in look stills.",
+      "category": "visual"
+    },
+    {
+      "name": "rigging",
+      "file": "skills/rigging/SKILL.md",
+      "description": "Build armatures with IK, stretch, aim, and shape-key controls, and prove them with a pose test sheet.",
+      "category": "production"
+    },
+    {
+      "name": "layout-3d",
+      "file": "skills/layout-3d/SKILL.md",
+      "description": "Turn the shot list into a grey-box Blender layout with real cameras, then lock timing, cuts, sync points, and light events.",
+      "category": "production"
+    },
+    {
+      "name": "character-animation",
+      "file": "skills/character-animation/SKILL.md",
+      "description": "Animate to the locked layout with solved contacts, world-locked feet, and numeric motion checks.",
+      "category": "production"
+    },
+    {
+      "name": "lighting-rendering",
+      "file": "skills/lighting-rendering/SKILL.md",
+      "description": "Light shots to the style bible and set Cycles presets, rig-light visibility, and compositing for clean frames.",
+      "category": "production"
+    },
+    {
+      "name": "render-budgeting",
+      "file": "skills/render-budgeting/SKILL.md",
+      "description": "Benchmark sample frames, extrapolate the final-render time, and tune settings until the film fits its hour cap.",
+      "category": "production"
+    },
+    {
+      "name": "music-composition",
+      "file": "skills/music-composition/SKILL.md",
+      "description": "Compose an original score as note data (tempo, instruments, events, sync points) that renders through a sampler.",
+      "category": "story"
+    },
+    {
+      "name": "sound-synthesis",
+      "file": "skills/sound-synthesis/SKILL.md",
+      "description": "Synthesize every sound effect from parameterized recipes timed to the layout's sync points.",
+      "category": "post"
+    },
+    {
+      "name": "final-mix",
+      "file": "skills/final-mix/SKILL.md",
+      "description": "Mix stems and effects to a loudness target under a true-peak ceiling, then conform picture and sound into delivery files.",
+      "category": "post"
+    },
+    {
+      "name": "frame-review",
+      "file": "skills/frame-review/SKILL.md",
+      "description": "Review rendered frames with measured checks and contact sheets, then by eye at full resolution, and log what remains.",
+      "category": "post"
     }
   ]
 }

@@ -42,3 +42,16 @@ their strictest.
 - Spend reconciled against estimates from generation records; overruns
   acknowledged by a human.
 - Continuity-supervisor sign-off on the global continuity state.
+
+## 3D Pipeline (`pipeline: 3d`)
+
+No keyframes or clips are generated. Production builds the film in Blender:
+`/build-3d-assets`, `/rig-characters`, `/animate-shot` and `/light-shots`
+against the timing locked by `/layout-3d` in preproduction, then
+`/render-shots` for the budget-gated final render. Agents in play are the
+modeling-artist, rigging-td, animator and lighting-td, with the
+continuity-supervisor and production-qa. `rules/3d/` is in force.
+The render budget (`rules/3d/render-budget.md`) replaces the per-clip cost
+gates. Exit to postproduction needs approved look stills for every shot, a
+budget estimate under the cap, and final frames for the whole range in
+`3d/layout.yaml`.

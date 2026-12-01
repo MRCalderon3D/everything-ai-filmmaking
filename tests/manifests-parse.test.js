@@ -9,7 +9,7 @@ assert.deepStrictEqual(errors, [], `manifest load errors: ${JSON.stringify(error
 
 // agents.json
 const agents = manifests['agents.json'].agents;
-assert.strictEqual(agents.length, 17, `expected 17 agents, got ${agents.length}`);
+assert.strictEqual(agents.length, 22, `expected 22 agents, got ${agents.length}`);
 for (const a of agents) {
   assert.ok(a.name && a.file && a.description, `agent entry incomplete: ${JSON.stringify(a)}`);
   assert.strictEqual(a.file, `agents/${a.name}.md`);
@@ -17,7 +17,7 @@ for (const a of agents) {
 
 // commands.json
 const commands = manifests['commands.json'].commands;
-assert.strictEqual(commands.length, 22, `expected 22 commands, got ${commands.length}`);
+assert.strictEqual(commands.length, 31, `expected 31 commands, got ${commands.length}`);
 for (const c of commands) {
   assert.ok(c.name && c.file && c.description, `command entry incomplete: ${c.name}`);
   assert.ok(Array.isArray(c.agents) && c.agents.length > 0, `${c.name}: agents[] required`);
@@ -37,10 +37,13 @@ assert.deepStrictEqual(smartShot.skills, [
 const refPlan = commands.find((c) => c.name === 'reference-plan');
 assert.deepStrictEqual(refPlan.agents, ['prompt-director', 'continuity-supervisor']);
 assert.deepStrictEqual(refPlan.skills, ['reference-selection']);
+const renderShots = commands.find((c) => c.name === 'render-shots');
+assert.deepStrictEqual(renderShots.agents, ['lighting-td', 'production-qa']);
+assert.deepStrictEqual(renderShots.skills, ['render-budgeting', 'lighting-rendering']);
 
 // skills.json
 const skills = manifests['skills.json'].skills;
-assert.strictEqual(skills.length, 23, `expected 23 skills, got ${skills.length}`);
+assert.strictEqual(skills.length, 34, `expected 34 skills, got ${skills.length}`);
 const categories = ['story', 'visual', 'production', 'generation', 'post'];
 for (const s of skills) {
   assert.ok(s.name && s.file && s.description, `skill entry incomplete: ${s.name}`);
@@ -73,16 +76,21 @@ assert.strictEqual(vid.find((p) => p.id === 'kling').capabilities.maxDurationSec
 // profiles
 const profiles = manifests['profiles.json'].profiles;
 assert.deepStrictEqual(Object.keys(profiles).sort(),
-  ['full', 'generation', 'previs', 'writing-room']);
-assert.strictEqual(profiles.full.commands.length, 22);
-assert.strictEqual(profiles.full.agents.length, 17);
-assert.strictEqual(profiles.full.skills.length, 23);
+  ['animation-3d', 'full', 'generation', 'previs', 'writing-room']);
+assert.strictEqual(profiles.full.commands.length, 31);
+assert.strictEqual(profiles.full.agents.length, 22);
+assert.strictEqual(profiles.full.skills.length, 34);
 assert.ok(profiles['writing-room'].commands.includes('story-bible'));
 assert.ok(!profiles['writing-room'].commands.includes('generate-clips'));
 assert.ok(profiles.previs.commands.includes('storyboard'));
 assert.ok(!profiles.previs.commands.includes('generate-keyframes'));
 assert.ok(profiles.generation.commands.includes('reference-plan'));
 assert.ok(profiles.generation.commands.includes('continuity-review'));
+assert.ok(profiles['animation-3d'].commands.includes('render-shots'));
+assert.ok(profiles['animation-3d'].commands.includes('story-bible'));
+assert.ok(!profiles['animation-3d'].commands.includes('generate-clips'));
+assert.ok(profiles['animation-3d'].agents.includes('lighting-td'));
+assert.ok(profiles['animation-3d'].skills.includes('render-budgeting'));
 
 // project schema default_providers enums must match the provider manifests —
 // adding a provider without updating the schema breaks user projects

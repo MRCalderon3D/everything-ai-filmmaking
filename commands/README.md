@@ -55,6 +55,20 @@ are cross-checked by `npm run validate`.
 | [continuity-review](continuity-review.md) | Audit axis, screen direction, wardrobe, props, and light across shots and scene boundaries. |
 | [edit-plan](edit-plan.md) | Assemble the edit — cut order, pacing, transitions, sound design, music, and grade notes. |
 
+## 3D animation (`pipeline: 3d`)
+
+| Command | Description |
+|---|---|
+| [layout-3d](layout-3d.md) | Block cameras and timing in a grey-box Blender scene and lock them in `3d/layout.yaml`. |
+| [build-3d-assets](build-3d-assets.md) | Build characters, sets, and props as scripted build steps, with mesh checks, materials, and turnarounds. |
+| [rig-characters](rig-characters.md) | Rig each character and prove the rig with a pose test sheet. |
+| [animate-shot](animate-shot.md) | Animate one shot to the locked layout and pass the contact, foot-slide, and jitter checks. |
+| [light-shots](light-shots.md) | Light every shot to the style bible and approve look stills before any final render. |
+| [render-shots](render-shots.md) | Benchmark the render budget, then run the gated final render and log its time. |
+| [frame-review](frame-review.md) | Measure every rendered frame, flag defects, and run the full-resolution human review. |
+| [score](score.md) | Compose the original score as data and render it to stems with the `synth` provider. |
+| [final-mix](final-mix.md) | Synthesize the effects, mix to the loudness target, and conform picture and sound. |
+
 ## Orchestration
 
 | Command | Description |
@@ -82,9 +96,30 @@ are cross-checked by `npm run validate`.
 
 Or run the whole thing with gates: `/full-production`.
 
+A `pipeline: 3d` project keeps the development and preproduction steps and
+replaces generation with Blender work:
+
+```
+/project-init                # create-project.js --pipeline 3d
+/story-bible → /music-brief → /character-bible → /location-bible → /prop-bible → /style-bible
+/scene-breakdown → /shot-list
+/layout-3d                   # grey-box animatic; locks 3d/layout.yaml
+/score                       # can start as soon as the layout is locked
+/build-3d-assets → /rig-characters
+/animate-shot                # per shot
+/light-shots
+/render-shots                # benchmark, then the budget-gated final render
+/frame-review
+/final-mix                   # effects, mix, conform
+```
+
+The full walkthrough is [docs/3d-animation-workflow.md](../docs/3d-animation-workflow.md).
+
 Commands that spend generation budget (`/visual-development`,
 `/generate-keyframes`, `/generate-clips`, and rendered `/storyboard`) are
 dry-run by default and always show a cost estimate before a live batch.
+`/render-shots` spends render hours instead of money and refuses to start
+without a budget estimate under `render.budget_hours`.
 
 All prose these commands produce follows the `text-humanization` skill by
 default (`rules/writing/prose-style.md`); `/humanize` retrofits existing or

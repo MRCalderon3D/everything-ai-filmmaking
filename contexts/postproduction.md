@@ -38,3 +38,15 @@ structured plans that a human editor executes or verifies in an NLE.
   timing.
 - Cross-cut continuity pass (`scripts/check-continuity.js` in cut order)
   clean or waived in writing by the continuity-supervisor.
+
+## 3D Pipeline (`pipeline: 3d`)
+
+Postproduction starts from rendered frames instead of accepted clips.
+`/frame-review` measures every frame and drives targeted re-renders through
+`/render-shots`. `/score` and `/final-mix` render music, effects and the
+mix locally with the `synth` provider, and `conform-film.js` joins frames
+and mix into `edit/final/`. The composer joins the editor and the
+sound-designer. Exit to review needs `3d/reviews/final.md` with the
+remaining defects listed, a mix within ±1 LU of its target and at or under
+its true-peak ceiling, and a delivery file whose duration matches the frame
+count.

@@ -13,16 +13,16 @@ function asSortedSet(list) {
 }
 
 // counts declared in conventions.md headers
-assert.strictEqual(rosters.counts.agents, 17);
-assert.strictEqual(rosters.counts.commands, 22);
-assert.strictEqual(rosters.counts.skills, 23);
+assert.strictEqual(rosters.counts.agents, 22);
+assert.strictEqual(rosters.counts.commands, 31);
+assert.strictEqual(rosters.counts.skills, 34);
 assert.strictEqual(rosters.counts.providers, 17);
 assert.strictEqual(
   ['image', 'video', 'audio', 'render'].reduce((n, k) => n + rosters.providers[k].length, 0),
   rosters.counts.providers, 'Providers line count != names listed');
-assert.strictEqual(rosters.agents.length, 17, `parsed ${rosters.agents.length} agent names`);
-assert.strictEqual(rosters.commands.length, 22);
-assert.strictEqual(rosters.skills.length, 23);
+assert.strictEqual(rosters.agents.length, 22, `parsed ${rosters.agents.length} agent names`);
+assert.strictEqual(rosters.commands.length, 31);
+assert.strictEqual(rosters.skills.length, 34);
 
 assert.deepStrictEqual(
   asSortedSet(manifests['agents.json'].agents.map((a) => a.name)),

@@ -9,13 +9,14 @@ prose — `docs/conventions.md` describes the contract, these files enforce it.
 
 | File | Contents |
 |---|---|
-| `agents.json` | The 17 agents: `name`, `file`, `description`. |
-| `commands.json` | The 18 commands: `name`, `file`, `description`, plus `agents[]` and `skills[]` mirroring the command → agent → skill map in `docs/conventions.md`. |
-| `skills.json` | The 18 skills: `name`, `file`, `description`, `category` (story · visual · production · generation · post). |
+| `agents.json` | Every agent in the roster: `name`, `file`, `description`. |
+| `commands.json` | Every command: `name`, `file`, `description`, plus `agents[]` and `skills[]` mirroring the command → agent → skill map in `docs/conventions.md`. |
+| `skills.json` | Every skill: `name`, `file`, `description`, `category` (story · visual · production · generation · post). |
 | `image-providers.json` | Image backends (fal, replicate, comfyui, harness-native): `id`, `file`, `label`, `env`, `capabilities`. |
 | `video-providers.json` | Video backends (veo, kling, runway, seedance, fal): same shape, capabilities include `maxDurationSeconds`, `startEndFrames`, `audio`. |
-| `audio-providers.json` | Audio backends (elevenlabs, fal, local): same shape. |
-| `profiles.json` | Install profiles (`full`, `writing-room`, `previs`, `generation`) listing included commands/agents/skills. Consumed by `scripts/install.js`. |
+| `audio-providers.json` | Audio backends (elevenlabs, fal, local, synth): same shape. |
+| `render-providers.json` | Render backends for `pipeline: 3d` (blender-headless, blender-mcp): same shape, capabilities list `engines`, `devices` and `live`. |
+| `profiles.json` | Install profiles (`full`, `writing-room`, `previs`, `generation`, `animation-3d`) listing included commands/agents/skills. Consumed by `scripts/install.js`. |
 | `harnesses.json` | Per-harness wrapper strategy (target dir, how commands/agents/skills/rules map, frontmatter handling). Consumed by `scripts/sync-harnesses.js`. |
 
 ## Invariants (enforced by `npm run validate`)

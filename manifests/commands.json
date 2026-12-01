@@ -292,6 +292,128 @@
         "reference-ingestion",
         "visual-style-development"
       ]
+    },
+    {
+      "name": "build-3d-assets",
+      "file": "commands/build-3d-assets.md",
+      "description": "Build 3D characters, sets, and props as scripted build steps, with mesh checks, materials, and turnarounds.",
+      "agents": [
+        "modeling-artist",
+        "character-designer",
+        "production-designer"
+      ],
+      "skills": [
+        "3d-modeling",
+        "look-development"
+      ]
+    },
+    {
+      "name": "rig-characters",
+      "file": "commands/rig-characters.md",
+      "description": "Rig each 3D character and prove the rig with a pose test sheet before animation starts.",
+      "agents": [
+        "rigging-td",
+        "animator"
+      ],
+      "skills": [
+        "rigging"
+      ]
+    },
+    {
+      "name": "layout-3d",
+      "file": "commands/layout-3d.md",
+      "description": "Block cameras and timing in a grey-box Blender scene and lock them in 3d/layout.yaml.",
+      "agents": [
+        "cinematographer",
+        "shot-planner",
+        "animator"
+      ],
+      "skills": [
+        "layout-3d",
+        "cinematography",
+        "shot-sequencing"
+      ]
+    },
+    {
+      "name": "animate-shot",
+      "file": "commands/animate-shot.md",
+      "description": "Animate one shot to the locked layout and pass the contact, foot-slide, and jitter checks.",
+      "agents": [
+        "animator",
+        "continuity-supervisor"
+      ],
+      "skills": [
+        "character-animation",
+        "performance-direction"
+      ]
+    },
+    {
+      "name": "light-shots",
+      "file": "commands/light-shots.md",
+      "description": "Light every 3D shot to the style bible and approve look stills before any final render.",
+      "agents": [
+        "lighting-td",
+        "colorist",
+        "visual-director"
+      ],
+      "skills": [
+        "lighting-rendering",
+        "look-development"
+      ]
+    },
+    {
+      "name": "render-shots",
+      "file": "commands/render-shots.md",
+      "description": "Benchmark the render budget, then run the gated final render and log every second it takes.",
+      "agents": [
+        "lighting-td",
+        "production-qa"
+      ],
+      "skills": [
+        "render-budgeting",
+        "lighting-rendering"
+      ]
+    },
+    {
+      "name": "score",
+      "file": "commands/score.md",
+      "description": "Compose the original score as data in audio/score.yaml and render it to stems with the synth provider.",
+      "agents": [
+        "composer",
+        "sound-designer"
+      ],
+      "skills": [
+        "music-composition",
+        "music-direction"
+      ]
+    },
+    {
+      "name": "final-mix",
+      "file": "commands/final-mix.md",
+      "description": "Synthesize the effects, mix them with the score at the loudness target, and conform picture and sound.",
+      "agents": [
+        "sound-designer",
+        "composer",
+        "editor"
+      ],
+      "skills": [
+        "sound-synthesis",
+        "final-mix"
+      ]
+    },
+    {
+      "name": "frame-review",
+      "file": "commands/frame-review.md",
+      "description": "Measure every rendered frame, flag noise, fireflies, clipping, banding, and flicker, and run the human review.",
+      "agents": [
+        "production-qa",
+        "lighting-td",
+        "animator"
+      ],
+      "skills": [
+        "frame-review",
+        "self-evaluation"
+      ]
     }
   ]
 }

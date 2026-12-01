@@ -114,9 +114,9 @@ function sectionManifests(report, ctx) {
   }
   if (ctx.manifests['profiles.json']) {
     const profiles = ctx.manifests['profiles.json'].profiles || {};
-    const expected = ['full', 'writing-room', 'previs', 'generation'];
+    const expected = ['full', 'writing-room', 'previs', 'generation', 'animation-3d'];
     report.check(sameSet(Object.keys(profiles), expected),
-      'manifests/profiles.json: profiles are full, writing-room, previs, generation');
+      'manifests/profiles.json: profiles are full, writing-room, previs, generation, animation-3d');
     for (const [name, prof] of Object.entries(profiles)) {
       const bad = [];
       for (const c of prof.commands || []) if (!ctx.rosters.commands.includes(c)) bad.push(`command ${c}`);

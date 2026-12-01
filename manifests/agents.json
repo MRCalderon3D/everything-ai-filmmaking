@@ -86,6 +86,31 @@
       "name": "production-qa",
       "file": "agents/production-qa.md",
       "description": "Validates artifacts against schemas and rules; gates approvals and audits provenance."
+    },
+    {
+      "name": "modeling-artist",
+      "file": "agents/modeling-artist.md",
+      "description": "Builds 3D characters, sets, and props from the bibles and concept references, and owns their materials and mesh checks."
+    },
+    {
+      "name": "rigging-td",
+      "file": "agents/rigging-td.md",
+      "description": "Builds character rigs and shape keys, tests them with extreme poses, and hands animators controls that hold up."
+    },
+    {
+      "name": "animator",
+      "file": "agents/animator.md",
+      "description": "Animates characters and cameras to the locked layout and proves contacts, foot plants, and curves with numeric checks."
+    },
+    {
+      "name": "lighting-td",
+      "file": "agents/lighting-td.md",
+      "description": "Lights each 3D shot, sets render settings inside the hour budget, and runs the benchmark and final renders."
+    },
+    {
+      "name": "composer",
+      "file": "agents/composer.md",
+      "description": "Writes the original score as note data against the locked layout and renders it to stems through the synth provider."
     }
   ]
 }

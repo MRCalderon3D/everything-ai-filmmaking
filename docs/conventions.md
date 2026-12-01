@@ -17,7 +17,7 @@ Language: **English**, everywhere. Style: imperative, concise, no marketing pros
 
 | Layer | Purpose | Format |
 |---|---|---|
-| `rules/` | Policy — what good looks like. `common/` first, then domain layers (`writing/`, `visual/`, `image/`, `video/`, `audio/`), then exactly ONE production-type layer (`cinema/` or `commercial/`) selected by `production_type` in `production/project.yaml`. | Markdown |
+| `rules/` | Policy — what good looks like. `common/` first, then domain layers (`writing/`, `visual/`, `image/`, `video/`, `audio/`, and `3d/` when `pipeline: 3d`), then exactly ONE production-type layer (`cinema/` or `commercial/`) selected by `production_type` in `production/project.yaml`. | Markdown |
 | `agents/` | Specialized roles — who owns the work. Flat list. | Markdown + frontmatter |
 | `commands/` | Workflow entry points (`/command-name`). Flat list. | Markdown + frontmatter |
 | `skills/` | Reusable procedures — how the work is done. One dir per skill with `SKILL.md`. | Markdown + frontmatter |
@@ -32,38 +32,45 @@ Language: **English**, everywhere. Style: imperative, concise, no marketing pros
 
 ## Rosters (exhaustive — do not add or rename without updating manifests)
 
-**Agents (17):** showrunner, screenwriter, script-editor, visual-director,
+**Agents (22):** showrunner, screenwriter, script-editor, visual-director,
 character-designer, production-designer, storyboard-artist, cinematographer,
 shot-planner, continuity-supervisor, prompt-director, image-generation-specialist,
-video-generation-specialist, editor, sound-designer, colorist, production-qa.
+video-generation-specialist, editor, sound-designer, colorist, production-qa,
+modeling-artist, rigging-td, animator, lighting-td, composer.
 
-**Commands (22):** project-init, script-analyze, story-bible, character-bible,
+**Commands (31):** project-init, script-analyze, story-bible, character-bible,
 location-bible, prop-bible, style-bible, visual-development, scene-breakdown,
 shot-list, smart-shot, storyboard, reference-plan, generate-keyframes,
 generate-clips, continuity-review, edit-plan, full-production, humanize,
-music-brief, self-review, ingest-references.
+music-brief, self-review, ingest-references, build-3d-assets, rig-characters,
+layout-3d, animate-shot, light-shots, render-shots, score, final-mix,
+frame-review.
 
-**Skills (23):** script-analysis, narrative-structure, character-consistency,
+**Skills (34):** script-analysis, narrative-structure, character-consistency,
 character-sheet-generation, location-design, location-mapping,
 visual-style-development, scene-blocking, cinematography, shot-sequencing,
 storyboard-generation, reference-selection, prompt-compilation, image-generation,
 video-generation, continuity-checking, edit-planning, production-orchestration,
 text-humanization, music-direction, self-evaluation, reference-ingestion,
-performance-direction.
+performance-direction, 3d-modeling, look-development, rigging, layout-3d,
+character-animation, lighting-rendering, render-budgeting, music-composition,
+sound-synthesis, final-mix, frame-review.
 
-**Rules (26):**
+**Rules (32):**
 `common/`: source-of-truth, project-structure, naming-conventions, asset-provenance, cost-control, approval-policy, self-review, ask-dont-assume.
 `writing/`: screenplay-format, narrative-continuity, prose-style.
 `visual/`: character-consistency, location-consistency, spatial-continuity, visual-language.
 `image/`: image-generation.
 `video/`: video-generation, motion-language, clip-boundaries.
 `audio/`: dialogue, music, sound-effects.
+`3d/` (domain layer, loaded when `pipeline: 3d`): modeling, look-development, rigging, animation, lighting-rendering, render-budget.
 `cinema/` (production-type layer): long-form-grammar.
 `commercial/` (production-type layer): platform-deliverables, message-discipline.
 
 Production-type layers are mutually exclusive: a task loads `cinema/` OR
 `commercial/` based on `production_type` in `production/project.yaml`
-(default: cinema). Craft shared by both modes lives in the common and domain
+(default: cinema). The `3d/` layer is a domain layer. It loads alongside
+`visual/` and `audio/` when `pipeline: 3d`, in either production type. Craft shared by both modes lives in the common and domain
 layers — never duplicated into a production-type layer.
 
 **Contexts (5):** development, preproduction, production, postproduction, review.
@@ -183,12 +190,16 @@ category: story | visual | production | generation | post
 ```
 
 Skill categories: story (script-analysis, narrative-structure,
-text-humanization, music-direction), visual
+text-humanization, music-direction, music-composition), visual
 (character-consistency, character-sheet-generation, location-design,
-location-mapping, visual-style-development, reference-ingestion), production (scene-blocking,
-cinematography, shot-sequencing, storyboard-generation, reference-selection,
-production-orchestration, self-evaluation, performance-direction), generation (prompt-compilation, image-generation,
-video-generation), post (continuity-checking, edit-planning).
+location-mapping, visual-style-development, reference-ingestion, 3d-modeling,
+look-development), production (scene-blocking, cinematography,
+shot-sequencing, storyboard-generation, reference-selection,
+production-orchestration, self-evaluation, performance-direction, rigging,
+layout-3d, character-animation, lighting-rendering, render-budgeting),
+generation (prompt-compilation, image-generation, video-generation), post
+(continuity-checking, edit-planning, sound-synthesis, final-mix,
+frame-review).
 
 ### Rule (`rules/<layer>/<name>.md`)
 
@@ -227,6 +238,15 @@ video-generation), post (continuity-checking, edit-planning).
 | music-brief | showrunner, sound-designer | music-direction |
 | self-review | production-qa, showrunner | self-evaluation |
 | ingest-references | visual-director, character-designer, production-designer | reference-ingestion, visual-style-development |
+| build-3d-assets | modeling-artist, character-designer, production-designer | 3d-modeling, look-development |
+| rig-characters | rigging-td, animator | rigging |
+| layout-3d | cinematographer, shot-planner, animator | layout-3d, cinematography, shot-sequencing |
+| animate-shot | animator, continuity-supervisor | character-animation, performance-direction |
+| light-shots | lighting-td, colorist, visual-director | lighting-rendering, look-development |
+| render-shots | lighting-td, production-qa | render-budgeting, lighting-rendering |
+| score | composer, sound-designer | music-composition, music-direction |
+| final-mix | sound-designer, composer, editor | sound-synthesis, final-mix |
+| frame-review | production-qa, lighting-td, animator | frame-review, self-evaluation |
 
 Commands may reference additional agents/skills in prose, but `Invokes Agents`
 and `Required Skills` lists MUST contain only roster names and MUST include the
@@ -269,8 +289,26 @@ production/
 ├── prompts/                   # compiled prompt packages per provider
 ├── generations/               # generation-record.yaml + media, by shot
 ├── continuity/                # continuity-state.yaml per scene + global
-└── edit/                      # edit-plan.yaml, timeline.md
+├── edit/                      # edit-plan.yaml, timeline.md (3d: animatic.mp4, final/)
+├── 3d/                        # pipeline: 3d only
+│   ├── build.yaml             #   build steps run by blender-run (script, blend_in, inputs, outputs, deps, args)
+│   ├── layout.yaml            #   locked timing: shots, cameras, cuts, sync points, events (layout-3d.schema.json)
+│   ├── scripts/               #   bpy scripts: assets, rigs, layout, shots, lights (scripted approach)
+│   ├── blend/                 #   .blend build outputs, or the source files of a live session
+│   ├── assets/                #   <ID>.yaml asset specs (asset-3d.schema.json)
+│   ├── render-jobs/           #   RJ_*.yaml benchmark and final jobs (render-job.schema.json)
+│   ├── reviews/               #   turnarounds, look stills, budget.json, render-log.json, frame findings, final.md
+│   └── logs/                  #   one log per build step and synth run
+└── audio/                     # pipeline: 3d (or any project using the synth provider)
+    ├── score.yaml             #   the score as data (score.schema.json)
+    ├── sfx.yaml               #   synthesized effect cues
+    ├── mix.yaml               #   mix tracks, loudness target, true-peak ceiling
+    ├── stems/                 #   rendered score stems, one per instrument
+    └── sfx/                   #   rendered effect stems
 ```
+
+`blender-run` also writes `3d/.build-state.json` (step hashes) and `3d/.json/`
+(JSON mirrors of the YAML under `3d/`). Both are generated; never edit them.
 
 ## Provider interface (JS, CommonJS)
 
@@ -319,7 +357,7 @@ and `render_job`.
 - `image-providers.json` / `video-providers.json` / `audio-providers.json` / `render-providers.json`:
   `{ "version": 1, "providers": [{ "id", "file", "label", "env", "capabilities" }] }`.
 - `profiles.json`: named install profiles (`full`, `writing-room`, `previs`,
-  `generation`) listing included commands/agents/skills.
+  `generation`, `animation-3d`) listing included commands/agents/skills.
 - `harnesses.json`: per-harness wrapper strategy (target dir, command format,
   frontmatter mapping) consumed by `sync-harnesses.js`.
 
@@ -360,3 +398,10 @@ commit values.
   before it is delivered or submitted for review
   (`rules/common/self-review.md`); `/self-review` retrofits existing
   artifacts. Self-review precedes human approval, never replaces it.
+- **3D pipeline:** `pipeline: 3d` in `project.yaml` (default `generative`)
+  swaps keyframe and clip generation for the 3D commands and loads
+  `rules/3d/`. Everything on screen and in the soundtrack is built in
+  Blender or synthesized; concept images are references only
+  (`on_screen: false`). `3d/layout.yaml` locks timing before animation,
+  every asset has an `asset-3d` spec, and final renders are gated by the
+  `render.budget_hours` estimate and logged against it.

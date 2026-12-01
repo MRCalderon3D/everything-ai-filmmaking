@@ -7,20 +7,29 @@ custom prompts; never edit them here.
 
 ## Available prompts
 
+- animate-shot
+- build-3d-assets
 - character-bible
 - continuity-review
 - edit-plan
+- final-mix
+- frame-review
 - full-production
 - generate-clips
 - generate-keyframes
 - humanize
 - ingest-references
+- layout-3d
+- light-shots
 - location-bible
 - music-brief
 - project-init
 - prop-bible
 - reference-plan
+- render-shots
+- rig-characters
 - scene-breakdown
+- score
 - script-analyze
 - self-review
 - shot-list

@@ -1,6 +1,6 @@
 # Agents
 
-Seventeen specialized roles, one per file. Each agent owns a slice of the
+Specialized roles, one per file (the roster lives in `docs/conventions.md`). Each agent owns a slice of the
 pipeline, reads the bibles as source of truth, and produces or reviews
 artifacts inside `production/`. Agents never freehand prompts and never edit
 approved masters — they supersede with new versions.
@@ -35,6 +35,13 @@ approved masters — they supersede with new versions.
 
 **QA**
 - [production-qa](production-qa.md) — validation gates, schema and policy checks
+
+**3D animation** (`pipeline: 3d`)
+- [modeling-artist](modeling-artist.md): characters, sets and props in Blender, with their materials and mesh checks
+- [rigging-td](rigging-td.md): armatures, IK, shape keys, pose tests
+- [animator](animator.md): performance on the locked layout, contacts and foot plants checked by numbers
+- [lighting-td](lighting-td.md): shot lighting, render settings, the budgeted final render
+- [composer](composer.md): the original score as note data, rendered to stems
 
 ## How commands invoke agents
 
