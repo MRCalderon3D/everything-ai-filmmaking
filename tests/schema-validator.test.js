@@ -142,6 +142,28 @@ if (fs.existsSync(schemasDir) && fs.existsSync(templatesDir)) {
       `template ${file} violates ${name} schema: ${JSON.stringify(result.errors.slice(0, 3))}`);
     checked++;
   }
+  // --- pipeline mode (3D projects) ------------------------------------------
+  const projectSchema = schemas.project;
+  const baseProject = {
+    title: 'Pipeline Test', format: 'short', aspect_ratio: '12:5', fps: 24,
+    default_providers: { image: 'harness-native' },
+  };
+  const threeD = Object.assign({}, baseProject, {
+    pipeline: '3d',
+    render: { engine: 'cycles', device: 'optix', budget_hours: 3, preview_samples: 32, final_samples: 256 },
+  });
+  let r = schemaLib.validate(projectSchema, threeD);
+  assert.ok(r.valid, `3d project must validate: ${JSON.stringify(r.errors)}`);
+  r = schemaLib.validate(projectSchema, Object.assign({}, baseProject, { pipeline: 'vr' }));
+  assert.ok(!r.valid && r.errors.some((e) => e.path.includes('pipeline')),
+    `pipeline "vr" must fail on the pipeline path: ${JSON.stringify(r.errors)}`);
+  r = schemaLib.validate(projectSchema, baseProject);
+  assert.ok(r.valid, `project without pipeline must still validate: ${JSON.stringify(r.errors)}`);
+  r = schemaLib.validate(projectSchema, Object.assign({}, baseProject, {
+    default_providers: { render: 'blender-headless' },
+  }));
+  assert.ok(r.valid, `render default provider must validate: ${JSON.stringify(r.errors)}`);
+
   console.log(`schema-validator: OK (${checked} template(s) validated against repo schemas)`);
 } else {
   console.log('schema-validator: OK (repo schemas/templates not present yet — skipped that part)');

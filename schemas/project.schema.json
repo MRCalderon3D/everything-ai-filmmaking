@@ -16,6 +16,23 @@
       "enum": ["cinema", "commercial"],
       "description": "Production mode. Selects which rules layer applies: cinema (rules/cinema/, narrative work: short/feature/series) or commercial (rules/commercial/, advertising and social-platform work: spot/social/branded-content/music-video). Defaults to cinema when omitted."
     },
+    "pipeline": {
+      "enum": ["generative", "3d"],
+      "description": "How pictures are made. generative (default when omitted): keyframes and clips from image/video providers. 3d: assets, rigs, animation, lighting, and rendering in Blender through the render providers; loads rules/3d/ and the 3D commands instead of keyframe/clip generation."
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "budget_hours"],
+      "description": "Render settings for pipeline: 3d. budget_hours caps the total final-render time per film, re-renders included.",
+      "properties": {
+        "engine": { "enum": ["cycles", "eevee"], "description": "Render engine for final frames." },
+        "device": { "enum": ["optix", "cuda", "cpu"], "description": "Cycles compute device." },
+        "budget_hours": { "type": "number", "exclusiveMinimum": 0, "description": "Hard cap on total final-render time (hours)." },
+        "preview_samples": { "type": "integer", "minimum": 1, "description": "Samples for preview and playblast renders." },
+        "final_samples": { "type": "integer", "minimum": 1, "description": "Maximum samples for final frames (adaptive sampling may stop earlier)." }
+      }
+    },
     "format": {
       "enum": ["short", "feature", "series", "spot", "social", "branded-content", "music-video"],
       "description": "Delivery format; drives pacing and coverage defaults. short/feature/series belong to production_type cinema; spot/social/branded-content/music-video belong to commercial (enforced by rules, not by this schema)."
@@ -74,7 +91,8 @@
       "properties": {
         "image": { "enum": ["fal", "replicate", "comfyui", "harness-native", "gemini"] },
         "video": { "enum": ["veo", "kling", "runway", "seedance", "fal", "manual"] },
-        "audio": { "enum": ["elevenlabs", "fal", "local"] }
+        "audio": { "enum": ["elevenlabs", "fal", "local"] },
+        "render": { "enum": ["blender-headless", "blender-mcp"] }
       }
     },
     "lens_kit": {

@@ -4,6 +4,7 @@
 
 title: "The Red Suitcase"          # working title of the production
 production_type: cinema            # cinema | commercial — selects rules/cinema/ or rules/commercial/
+pipeline: generative               # generative (image/video providers) | 3d (Blender: rules/3d/ + 3D commands)
 format: short                      # cinema: short | feature | series · commercial: spot | social | branded-content | music-video
 logline: "A woman fleeing her past finds a stranger's red suitcase on a rain-soaked platform — and inside it, proof that her past is fleeing her."
 genre: noir                        # primary genre label
@@ -43,6 +44,7 @@ default_providers:                 # default generation backend per kind
   image: fal                       # fal | replicate | comfyui | harness-native (no API key) | gemini (Nano Banana)
   video: veo                       # veo | kling | runway | seedance | fal | manual (hand generation in a web UI, e.g. Higgsfield)
   audio: elevenlabs                # elevenlabs | fal | local
+  # render: blender-headless       # 3d pipeline only: blender-headless | blender-mcp
 
 created_at: "2026-07-13T00:00:00Z" # set by create-project.js
 version: "0.1.0"                   # workspace metadata version

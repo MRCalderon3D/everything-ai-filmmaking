@@ -20,12 +20,17 @@ const HELP = `
 create-project.js — scaffold production/ in a target film project.
 
 Usage:
-  node scripts/create-project.js --title "<film title>" [--target <dir>]
+  node scripts/create-project.js --title "<film title>" [--target <dir>] [--pipeline generative|3d]
+  node scripts/create-project.js --title "<film title>" --workspace <dir> [--pipeline 3d]
 
 Options:
   --title <text>   Film title (required). Names the workspace folder too.
   --target <dir>   Project directory (default: ./<title-slug>;
                    production/ is created inside it).
+  --workspace <dir> Write the workspace straight into <dir> (no nested
+                   production/), e.g. a parallel production-<slug>/ in a clone.
+  --pipeline <p>   generative (default) or 3d. 3d adds the render block,
+                   default_providers.render and the 3d/ + audio/ directories.
   --force          Overwrite an existing production/project.yaml.
   --help           Show this help.
 `;
@@ -35,6 +40,46 @@ const PRODUCTION_DIRS = [
   'references', 'references/inbox', 'references/audio', 'references/video',
   'references/docs', 'prompts', 'generations', 'continuity', 'edit',
 ];
+
+const PIPELINE_3D_DIRS = [
+  '3d', '3d/scripts', '3d/blend', '3d/assets', '3d/render-jobs', '3d/reviews', '3d/logs',
+  'audio', 'audio/stems', 'audio/sfx',
+];
+
+const RENDER_DEFAULTS = { engine: 'cycles', device: 'optix', budget_hours: 3, preview_samples: 32, final_samples: 256 };
+
+/** Directories a workspace needs for the given pipeline. */
+function workspaceDirs(pipeline = 'generative') {
+  return pipeline === '3d' ? PRODUCTION_DIRS.concat(PIPELINE_3D_DIRS) : PRODUCTION_DIRS.slice();
+}
+
+function checkPipeline(pipeline) {
+  if (pipeline !== 'generative' && pipeline !== '3d') {
+    throw new Error(`pipeline must be generative or 3d (got "${pipeline}")`);
+  }
+}
+
+/** Turn a generative project.yaml text into a 3d one, keeping its comments. */
+function apply3d(text) {
+  const r = RENDER_DEFAULTS;
+  const block = [
+    'pipeline: 3d                       # generative | 3d (Blender: rules/3d/ + 3D commands)',
+    'render:                            # 3d only: final-render settings',
+    `  engine: ${r.engine}                   # cycles | eevee`,
+    `  device: ${r.device}                    # optix | cuda | cpu`,
+    `  budget_hours: ${r.budget_hours}                  # hard cap on total final-render time, re-renders included`,
+    `  preview_samples: ${r.preview_samples}`,
+    `  final_samples: ${r.final_samples}`,
+  ].join('\n');
+  let out = /^pipeline:.*$/m.test(text)
+    ? text.replace(/^pipeline:.*$/m, block)
+    : `${block}\n${text}`;
+  out = out.replace(/^[ \t]*#[ \t]*render: blender-headless.*\n/m, '');
+  out = /^default_providers:.*$/m.test(out)
+    ? out.replace(/^(default_providers:.*)$/m, '$1\n  render: blender-headless         # blender-headless | blender-mcp')
+    : `${out}\ndefault_providers:\n  render: blender-headless\n`;
+  return out;
+}
 
 function slugifyId(title) {
   return String(title).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'UNTITLED';
@@ -49,7 +94,13 @@ function slugifyDir(title) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'untitled';
 }
 
-function buildProjectYaml(title, templateText) {
+function buildProjectYaml(title, templateText, { pipeline = 'generative' } = {}) {
+  checkPipeline(pipeline);
+  const text = buildBaseProjectYaml(title, templateText);
+  return pipeline === '3d' ? apply3d(text) : text;
+}
+
+function buildBaseProjectYaml(title, templateText) {
   const today = new Date().toISOString().slice(0, 10);
   const projectId = slugifyId(title);
   if (templateText) {
@@ -92,6 +143,8 @@ function buildProjectYaml(title, templateText) {
 function main() {
   helpIfRequested(process.argv.slice(2), HELP);
   const { flags } = parseArgs();
+  const workspace = flags.workspace && flags.workspace !== true ? String(flags.workspace) : null;
+  if (workspace) flags.target = workspace;
   if ((!flags.target || flags.target === true) && flags.title && flags.title !== true) {
     // No --target: the workspace folder takes the project's name.
     flags.target = path.join('.', slugifyDir(String(flags.title)));
@@ -99,16 +152,18 @@ function main() {
   }
   if (!flags.target || flags.target === true) fatal('--target <dir> or --title required (see --help)');
   if (!flags.title || flags.title === true) fatal('--title "<film title>" is required (see --help)');
+  const pipeline = flags.pipeline && flags.pipeline !== true ? String(flags.pipeline) : 'generative';
+  try { checkPipeline(pipeline); } catch (err) { fatal(err.message); }
   const target = path.resolve(String(flags.target));
   const title = String(flags.title);
-  const prodDir = path.join(target, 'production');
+  const prodDir = workspace ? target : path.join(target, 'production');
 
   const projectFile = path.join(prodDir, 'project.yaml');
   if (exists(projectFile) && !flags.force) {
     fatal(`${projectFile} already exists (use --force to overwrite)`);
   }
 
-  for (const dir of PRODUCTION_DIRS) {
+  for (const dir of workspaceDirs(pipeline)) {
     fs.mkdirSync(path.join(prodDir, dir), { recursive: true });
   }
 
@@ -118,7 +173,7 @@ function main() {
   ];
   const templateFile = templateCandidates.find(exists);
   const templateText = templateFile ? readText(templateFile) : null;
-  writeFileEnsuring(projectFile, buildProjectYaml(title, templateText));
+  writeFileEnsuring(projectFile, buildProjectYaml(title, templateText, { pipeline }));
 
   console.log(`create-project: production/ scaffolded at ${prodDir}`);
   console.log(`  project.yaml written for "${title}"${templateText ? ' (from templates/project.yaml)' : ' (minimal, no template found)'}`);
@@ -128,6 +183,6 @@ function main() {
   console.log('  3. node scripts/doctor.js --target "' + target + '" to verify the setup.');
 }
 
-module.exports = { buildProjectYaml, PRODUCTION_DIRS, slugifyId, slugifyDir };
+module.exports = { buildProjectYaml, workspaceDirs, PRODUCTION_DIRS, PIPELINE_3D_DIRS, slugifyId, slugifyDir };
 
 if (require.main === module) main();
