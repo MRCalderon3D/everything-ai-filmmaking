@@ -24,7 +24,8 @@
     "board": "node scripts/build-board.js",
     "blender:run": "node scripts/blender-run.js",
     "render:budget": "node scripts/render-budget.js",
-    "render:shots": "node scripts/render-shots.js"
+    "render:shots": "node scripts/render-shots.js",
+    "frames:review": "node scripts/frame-review.js"
   },
   "keywords": [
     "ai-filmmaking",

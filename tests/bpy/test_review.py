@@ -28,6 +28,14 @@ def test_flat_frame_is_clean():
     assert stats["clipped_frac"] == 0.0, stats
 
 
+def test_contact_sheet_grid_size():
+    paths = [_png(f"f{i}", 0.1 * i) for i in range(1, 8)]
+    out = os.path.join(tempfile.mkdtemp(), "sheet.png")
+    w, h = review.contact_sheet(paths, out, cols=3, thumb_width=32)
+    assert (w, h) == (3 * 32, 3 * 24), (w, h)  # 7 thumbs -> 3 rows of 64x48 scaled to 32x24
+    assert os.path.exists(out)
+
+
 def test_isolated_hot_pixels_are_fireflies():
     spots = [(5 + 5 * i, 10 + (i % 3) * 10) for i in range(10)]
     stats = review.frame_stats(_png("hot", 0.1, spots))

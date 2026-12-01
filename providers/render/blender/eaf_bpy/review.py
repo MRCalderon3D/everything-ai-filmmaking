@@ -40,7 +40,41 @@ def _median5(luma, chunk=128):
 
 
 def frame_stats(path):
-    px = load_pixels(path)
+    return stats_from_pixels(load_pixels(path))
+
+
+def thumbnail(px, thumb_width):
+    """Box-downsample an (h, w, 4) array to thumb_width wide (integer factor)."""
+    h, w = px.shape[:2]
+    f = max(1, w // int(thumb_width))
+    hh, ww = (h // f) * f, (w // f) * f
+    return px[:hh, :ww].reshape(hh // f, f, ww // f, f, 4).mean(axis=(1, 3))
+
+
+def contact_sheet(paths, out_path, cols=6, thumb_width=320, pixels=None):
+    """Tile thumbnails of frames (row-major, top-left first) into one PNG. Returns (w, h)."""
+    thumbs = [thumbnail(pixels[i] if pixels else load_pixels(p), thumb_width) for i, p in enumerate(paths)]
+    th, tw = thumbs[0].shape[:2]
+    rows = (len(thumbs) + cols - 1) // cols
+    sheet = np.zeros((rows * th, cols * tw, 4), dtype=np.float32)
+    sheet[..., 3] = 1.0
+    for i, t in enumerate(thumbs):
+        r, c = divmod(i, cols)
+        # Blender pixel rows run bottom-up: place row 0 at the top of the image.
+        y0 = (rows - 1 - r) * th
+        sheet[y0:y0 + th, c * tw:(c + 1) * tw] = t[:th, :tw]
+    img = bpy.data.images.new("contact_sheet", cols * tw, rows * th, alpha=False, float_buffer=False)
+    try:
+        img.pixels.foreach_set(sheet.ravel())
+        img.filepath_raw = out_path
+        img.file_format = "PNG"
+        img.save()
+    finally:
+        bpy.data.images.remove(img)
+    return cols * tw, rows * th
+
+
+def stats_from_pixels(px):
     rgb = px[..., :3]
     luma = luminance(rgb)
     stats = {"mean_luma": float(luma.mean())}
