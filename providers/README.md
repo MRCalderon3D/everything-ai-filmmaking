@@ -100,7 +100,9 @@ patterns such as `Inst_A#3_v2_rr1.wav`, since many free libraries ship no SFZ
 map), `score` (score-as-data to per-instrument stems, with built-in bell, pad
 and sine voices for colors a library lacks; per-note `fade_in_s`/`fade_out_s`
 for swells), `sfx` (synthesized effect recipes: rain, thunder, gust with a
-crack whistle, flame flutter, wax footsteps, ignition; nothing recorded),
+crack whistle, flame flutter, wax footsteps, ignition, a voiced quack with an
+optional mew, birdsong, pond water, dirt footsteps, cloth flaps, a breath in;
+nothing recorded),
 `loudness` (BS.1770-4 integrated loudness and 4x-oversampled true peak read
 the way ffmpeg's ebur128 meter reads it), and `mix` (summing, loudness
 normalization, true-peak limiting). Run it through `npm run synth -- <score|sfx|mix>

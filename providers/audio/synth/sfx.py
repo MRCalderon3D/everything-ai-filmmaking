@@ -160,8 +160,132 @@ def ignition(params, sr):
     return _norm(_stereo(crackle + whoomp + pop), 0.85)
 
 
+def quack(params, sr):
+    """A nasal, buzzy quack: a band-limited pulse train at `f0` through three nasal formants.
+
+    `duration_s`, `f0` (Hz), `glide` (semitones of rise at the onset), `droop` (semitones of
+    fall at the end), `mew` (0-1: the first formant sweeps up from a closed "m-ee" into "a",
+    so a kitten's shout has a mew inside it), `rasp` (0-1: subharmonic roughness), `seed`.
+    """
+    rng = _rng(params, 71)
+    dur = float(params.get("duration_s", 0.22))
+    n = int(dur * sr)
+    t = np.arange(n) / sr
+    f0 = float(params.get("f0", 650.0))
+    u = t / max(dur, 1e-6)
+    glide = float(params.get("glide", 3.0)) * np.exp(-u / 0.12)
+    droop = -float(params.get("droop", 4.0)) * np.clip((u - 0.6) / 0.4, 0, 1) ** 2
+    jitter = 0.15 * dsp.filt(rng.standard_normal(n), "lowpass", 30, sr)
+    f = f0 * 2 ** ((glide + droop + jitter) / 12.0)
+    phase = 2 * np.pi * np.cumsum(f) / sr
+    src = np.zeros(n)
+    for k in range(1, 40):
+        if f0 * k > sr * 0.45:
+            break
+        src += np.sin(k * phase) / k
+    rasp = float(params.get("rasp", 0.3))
+    src *= 1 - rasp * 0.5 * (1 + np.sin(0.5 * phase))
+    mew = float(params.get("mew", 0.0))
+    f1 = 950 * (1 - mew * 0.55 * np.exp(-u / 0.25))
+    form = (_tv_bandpass(src, f1, 5.0, sr) * 1.0
+            + dsp.filt(src, "bandpass", 1550, sr, q=6.0) * 0.8
+            + dsp.filt(src, "bandpass", 2700, sr, q=7.0) * 0.5)
+    env = np.minimum(1, t / 0.012) * np.minimum(1, (dur - t) / 0.04) * (1 - 0.35 * u)
+    mono = (form + 0.08 * src) * np.clip(env, 0, 1)
+    return _norm(_stereo(mono), 0.85)
+
+
+def birdsong(params, sr):
+    """Distant park birds: short frequency-swept chirps and trills scattered in time and space."""
+    rng = _rng(params, 81)
+    dur = float(params.get("duration_s", 4.0))
+    n = int(dur * sr)
+    out = np.zeros((2, n))
+    for _ in range(int(dur * float(params.get("density", 2.5)))):
+        reps = int(rng.integers(1, 5))
+        base = rng.uniform(2600, 5200)
+        sweep = rng.uniform(-0.45, 0.35)
+        ln = int(rng.uniform(0.04, 0.11) * sr)
+        gap = int(rng.uniform(0.03, 0.08) * sr)
+        t0 = int(rng.uniform(0, max(1, n - reps * (ln + gap))))
+        pan = rng.uniform(-0.8, 0.8)
+        amp = rng.uniform(0.3, 1.0)
+        tt = np.arange(ln) / sr
+        fr = base * (1 + sweep * tt / tt[-1]) * (1 + 0.04 * np.sin(2 * np.pi * 45 * tt))
+        chirp = np.sin(2 * np.pi * np.cumsum(fr) / sr) * np.sin(np.pi * tt / tt[-1]) ** 2 * amp
+        for r in range(reps):
+            s = t0 + r * (ln + gap)
+            if s + ln > n:
+                break
+            out[0, s:s + ln] += chirp * (1 - pan) / 2
+            out[1, s:s + ln] += chirp * (1 + pan) / 2
+    return _norm(out, 0.7)
+
+
+def water_lap(params, sr):
+    """Pond water: a soft low slosh with slow swells and small bubbly plips."""
+    rng = _rng(params, 91)
+    dur = float(params.get("duration_s", 4.0))
+    n = int(dur * sr)
+    t = np.arange(n) / sr
+    swell = 0.6 + 0.4 * np.sin(2 * np.pi * rng.uniform(0.25, 0.45) * t + rng.uniform(0, 6))
+    slosh = dsp.filt(dsp.filt(dsp.noise("brown", n, rng), "lowpass", 600, sr), "highpass", 60, sr) * swell
+    plips = np.zeros(n)
+    for _ in range(int(dur * float(params.get("plips_per_s", 3.0)))):
+        ln = int(0.04 * sr)
+        s = int(rng.uniform(0, n - ln))
+        tt = np.arange(ln) / sr
+        fr = rng.uniform(500, 1100) * (1 + 3.0 * tt / tt[-1])
+        plips[s:s + ln] += np.sin(2 * np.pi * np.cumsum(fr) / sr) * np.exp(-tt / 0.012) * rng.uniform(0.1, 0.3)
+    mono_l = slosh + plips
+    mono_r = np.roll(slosh, int(0.011 * sr)) + np.roll(plips, int(0.003 * sr))
+    return _norm(_stereo(mono_l, mono_r), 0.7)
+
+
+def dirt_step(params, sr):
+    """A small footstep on packed dirt: a soft thud and a little grit. `weight` 0 (duckling) to 1 (kitten)."""
+    rng = _rng(params, 101)
+    w = float(params.get("weight", 0.5))
+    n = int(0.25 * sr)
+    t = np.arange(n) / sr
+    thump = np.sin(2 * np.pi * rng.uniform(80, 120) * (1.6 - w * 0.6) * t) * np.exp(-t / (0.015 + 0.02 * w))
+    grit = np.zeros(n)
+    for _ in range(int(6 + 10 * w)):
+        s = int(rng.uniform(0, 0.03) * sr)
+        grit[s:s + 120] += rng.standard_normal(120) * np.exp(-np.arange(120) / 25.0)
+    grit = dsp.filt(grit, "bandpass", rng.uniform(2500, 4500), sr, q=0.9) * (0.5 + 0.3 * (1 - w))
+    return _norm(_stereo(thump * (0.4 + 0.6 * w) + grit), 0.8)
+
+
+def cloth_flap(params, sr):
+    """A felt or fleece flap or swish: a short band of noise sweeping up. `size` 0 (tail) to 1 (wing)."""
+    rng = _rng(params, 111)
+    size = float(params.get("size", 0.5))
+    dur = 0.12 + 0.18 * size
+    n = int(dur * sr)
+    t = np.arange(n) / sr
+    centers = (2600 - 1500 * size) * (0.7 + 0.6 * t / dur)
+    body = _tv_bandpass(dsp.noise("pink", n, rng), centers, 1.2, sr) * 4.0
+    env = np.minimum(1, t / 0.012) * np.exp(-t / (0.04 + 0.08 * size))
+    return _norm(_stereo(body * env), 0.75)
+
+
+def inhale(params, sr):
+    """A big breath in that swells to the end and cuts off, ready for the shout."""
+    rng = _rng(params, 121)
+    dur = float(params.get("duration_s", 1.2))
+    n = int(dur * sr)
+    t = np.arange(n) / sr
+    u = t / dur
+    centers = 700 + 1300 * u ** 1.5
+    air = _tv_bandpass(dsp.noise("white", n, rng), centers, 1.6, sr) * 3.0
+    env = (u ** 2.2) * np.minimum(1, (dur - t) / 0.03)
+    return _norm(_stereo(air * env), 0.7)
+
+
 RECIPES = {"rain": rain, "thunder": thunder, "gust": gust, "flame_flutter": flame_flutter,
-           "wax_step": wax_step, "ignition": ignition}
+           "wax_step": wax_step, "ignition": ignition, "quack": quack, "birdsong": birdsong,
+           "water_lap": water_lap, "dirt_step": dirt_step, "cloth_flap": cloth_flap, "inhale": inhale}
 
 
 def render(spec, out_dir):

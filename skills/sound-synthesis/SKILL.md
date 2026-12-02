@@ -9,7 +9,8 @@ category: post
 
 ## Purpose
 Make every effect in the film from code: rain, thunder, wind, flame flutter,
-small footsteps, an ignition. Effects are cues in `audio/sfx.yaml`, each a
+small footsteps, an ignition, birds and pond water, cloth flaps, a breath, and
+creature calls such as a quack. Effects are cues in `audio/sfx.yaml`, each a
 recipe with parameters and a start time, rendered to stems by the `synth`
 provider. Timing comes from the locked layout, so effects land on the frames
 the picture shows.
@@ -22,7 +23,9 @@ the picture shows.
 - `3d/layout.yaml` sync points; the final animation's contact frames.
 - The sound-designer's spotting notes and the music brief.
 - Recipes in `providers/audio/synth/sfx.py`: `rain`, `thunder`, `gust`,
-  `flame_flutter`, `wax_step`, `ignition`.
+  `flame_flutter`, `wax_step`, `ignition`, `quack` (a voiced call: `f0`,
+  `glide`, `droop`, `mew`, `rasp`), `birdsong`, `water_lap`, `dirt_step`
+  (`weight`), `cloth_flap` (`size`), `inhale`.
 
 ## Process
 1. List every sound the picture implies, on screen and off: beds (rain,

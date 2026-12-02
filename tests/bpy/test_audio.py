@@ -213,3 +213,52 @@ def test_overlapping_sfx_cues_are_not_clipped_in_the_stem():
     stems = sfx.render({"sample_rate": SR, "duration_s": 2.0, "cues": cues}, out)
     x, _ = wavio.read(stems["weather"])
     assert np.max(np.abs(x)) > 1.0, "summed cues above full scale must survive into the stem for the mix to handle"
+
+
+OUTDOOR = (("quack", {}), ("quack", {"f0": 420, "duration_s": 0.6, "mew": 0.8, "rasp": 0.5}),
+           ("birdsong", {"duration_s": 2.0}), ("water_lap", {"duration_s": 2.0}),
+           ("dirt_step", {}), ("cloth_flap", {}), ("inhale", {"duration_s": 1.0}))
+
+
+def test_outdoor_and_creature_recipes_are_sane():
+    from synth import sfx
+    for name, params in OUTDOOR:
+        x = getattr(sfx, name)(params, SR)
+        assert x.ndim == 2 and x.shape[0] == 2 and x.shape[1] > SR // 20, name
+        assert np.all(np.isfinite(x)), name
+        assert 0.01 < np.max(np.abs(x)) <= 1.0, (name, np.max(np.abs(x)))
+    assert "quack" in sfx.RECIPES and "inhale" in sfx.RECIPES
+
+
+def _fundamental(x, sr, lo=150, hi=1500):
+    """Strongest autocorrelation lag in [1/hi, 1/lo] over the loudest 100 ms."""
+    m = x.mean(axis=0)
+    w = int(0.1 * sr)
+    c = int(np.argmax(np.convolve(m * m, np.ones(w), "same")))
+    seg = m[max(0, c - w // 2): c + w // 2]
+    ac = np.correlate(seg, seg, "full")[len(seg) - 1:]
+    a, b = int(sr / hi), int(sr / lo)
+    return sr / (a + int(np.argmax(ac[a:b])))
+
+
+def test_quack_pitch_and_length_follow_params():
+    from synth import sfx
+    duck = sfx.quack({"f0": 700, "duration_s": 0.25}, SR)
+    kitten = sfx.quack({"f0": 400, "duration_s": 0.6}, SR)
+    assert abs(duck.shape[1] - int(0.25 * SR)) < SR // 50
+    assert abs(kitten.shape[1] - int(0.6 * SR)) < SR // 50
+    assert 600 < _fundamental(duck, SR) < 800, _fundamental(duck, SR)
+    assert 340 < _fundamental(kitten, SR) < 460, _fundamental(kitten, SR)
+    assert 700 < _centroid(duck, SR) < 5000      # nasal, buzzy: energy in the formants
+
+
+def test_inhale_swells_and_steps_are_short():
+    rms = lambda a: float(np.sqrt(np.mean(a ** 2)))
+    from synth import sfx
+    b = sfx.inhale({"duration_s": 1.0}, SR).mean(axis=0)
+    assert rms(b[int(0.7 * SR):int(0.95 * SR)]) > 3 * rms(b[:int(0.2 * SR)])
+    step = sfx.dirt_step({}, SR).mean(axis=0)
+    assert step.shape[0] < int(0.4 * SR)
+    assert rms(step[: int(0.05 * SR)]) > 5 * rms(step[-int(0.05 * SR):])
+    assert _centroid(sfx.birdsong({"duration_s": 2.0}, SR), SR) > 2000
+    assert _centroid(sfx.water_lap({"duration_s": 2.0}, SR), SR) < 1500

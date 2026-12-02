@@ -229,8 +229,8 @@ CC0 orchestral library works well; record its source and license in
 seconds with `(frame - frame_start) / fps`.
 
 Run `/final-mix`. Effects are cues in `audio/sfx.yaml`, each a recipe
-(`rain`, `thunder`, `gust`, `flame_flutter`, `wax_step`, `ignition`) with
-parameters, a start time and a stem name. The mix is `audio/mix.yaml`:
+(`rain`, `thunder`, `gust`, `flame_flutter`, `wax_step`, `ignition`, `quack`,
+`birdsong`, `water_lap`, `dirt_step`, `cloth_flap`, `inhale`) with parameters, a start time and a stem name. The mix is `audio/mix.yaml`:
 tracks with gains, a loudness target and a true-peak ceiling. Score and
 effect stems are written as 32-bit float WAV, so cues that pile up above
 full scale reach the mix intact and the limiter deals with them there.
