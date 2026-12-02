@@ -83,9 +83,11 @@ harness to complete. Both default to dry-run, like every provider.
 
 `providers/render/blender/` holds the Python side, which runs inside
 Blender's bundled interpreter (bpy + numpy, nothing to install):
-`render_job.py` (the render driver both providers call) and the `eaf_bpy`
-helper package (`scene`, `geo`, `materials`, `rig`, `anim`, `camera`,
-`lights`, `render`, `review`). The helpers are generic and parameterized;
+`render_job.py` (the render driver both providers call), `run_checks.py`
+(the motion checks behind `npm run check:3d`), `export_live.py` (the live
+session export behind `npm run live -- export`) and the `eaf_bpy` helper
+package (`scene`, `geo`, `materials`, `rig`, `anim`, `camera`, `lights`,
+`render`, `review`, `checks`, `live`). The helpers are generic and parameterized;
 film-specific values live in a workspace's `3d/scripts/`. Their tests live in
 `tests/bpy/` and run through `node tests/bpy.test.js`, which skips cleanly
 when no Blender is installed.

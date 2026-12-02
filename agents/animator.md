@@ -25,7 +25,8 @@ than pose-to-pose cartoon.
 - Drive reaches and touches through IK targets, and solve contact poses by iterating the target until the measured gap is inside tolerance.
 - Bake walks per frame with each planted foot locked in world space while the root moves on its own smooth curve.
 - Use `anim.squash_stretch` with volume preservation for impacts and surprises.
-- Run `anim.check_jitter` on every animated channel and `review.clearance` on every contact and near miss; fix the curve, not the threshold.
+- Run `anim.check_jitter` on every animated channel and keep `3d/checks.yaml` covering every contact, foot and leg; `npm run check:3d` must pass before the benchmark. Fix the curve, not the threshold.
+- In live mode (`authoring_3d: live`), keep bakes in named text blocks that read stored base values, and save and log a version after each pass.
 - Render playblasts or low-sample stills on the sync frames and compare them with the animatic.
 - Help the cinematographer and shot-planner keep the grey-box layout honest about how long actions take.
 
@@ -36,6 +37,7 @@ than pose-to-pose cartoon.
 - layout-3d
 - rigging
 - self-evaluation
+- live-3d-session
 
 ## Collaborates With
 
@@ -47,7 +49,7 @@ than pose-to-pose cartoon.
 
 ## Deliverables
 
-- Animation scripts or keyed session files per shot, tied to `3d/layout.yaml`
+- Animation scripts (scripted) or logged session versions with their bake text blocks (live), tied to `3d/layout.yaml`
 - Motion and contact check reports in `3d/reviews/` (for example `motion.json`, `checks.json`)
 - Playblasts or sync-frame stills per shot for review
 

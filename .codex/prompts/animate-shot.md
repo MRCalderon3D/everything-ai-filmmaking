@@ -34,19 +34,26 @@ pops on any curve.
 
 1. Read the shot's frame range, sync points and performance notes, plus the
    neighbors' last and first poses for continuity across the cuts.
+   Read `authoring_3d` in `project.yaml` (default `scripted`; an asset's `build.method` overrides it). Scripted: animation lives in a shot or film script run by
+   `blender-run`. Live: keep the bake in a named text block in the `.blend`,
+   re-run it after each change, and read base values from stored properties.
 2. Key story poses on sync frames, then breakdowns, then spline.
 3. Solve contacts with IK targets and measure them with `review.clearance`.
 4. Bake walks per frame with feet locked in world space.
-5. Run the motion checks: `anim.check_jitter` per channel over the shot range,
-   clearance on contacts and near misses, feet to floor during plants.
+5. Run the motion checks. Keep `3d/checks.yaml` (template:
+   `templates/checks-3d/checks-3d.yaml`) listing every pair that could
+   intersect, every foot and every leg, and run
+   `npm run check:3d -- --workspace <ws> [--blend <file>]` until it passes.
+   Add `anim.check_jitter` per channel over the shot range for pops.
 6. Render sync-frame stills or a playblast; the continuity-supervisor checks
    screen direction, positions and prop state against neighboring shots.
-7. Write the check results to `3d/reviews/` and update the continuity state.
+7. Live: save and log a version. Keep `3d/reviews/checks.json` and update the
+   continuity state.
 
 ## Outputs
 
-- Shot animation script or keyed session file.
-- Motion and contact reports in `3d/reviews/`.
+- Shot animation script (scripted), or a logged session version with its bake text blocks (live).
+- `3d/checks.yaml` and `3d/reviews/checks.json`.
 - Updated `continuity/` state for the scene.
 
 ## Notes

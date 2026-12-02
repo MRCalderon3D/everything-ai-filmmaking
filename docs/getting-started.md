@@ -250,10 +250,16 @@ confirmation before every generation batch. You approve; it proceeds.
 
 ## 9. Or make it in 3D
 
-Create the workspace with `--pipeline 3d`. Steps 3 to 5 stay as they are: story,
+Create the workspace with `--pipeline 3d` and pick how the Blender work gets made
+with `--authoring scripted` (bpy scripts run headless; the default) or
+`--authoring live` (the assistant works in a running Blender through the MCP
+server and saves numbered versions). Live got to a finished film sooner in our two
+test films; scripted needed fewer fixes after the final render and can be rebuilt
+from nothing. Steps 3 to 5 stay as they are: story,
 bibles and the shot list feed the 3D build. After that the flow changes. You lock
-timing in a grey-box layout, build assets and shots as steps in `3d/build.yaml`,
-check contacts and motion with numbers instead of by eye, benchmark the render,
+timing in a grey-box layout, build assets and shots as steps in `3d/build.yaml` or
+as logged versions in a live session,
+check contacts and motion with `npm run check:3d` instead of by eye, benchmark the render,
 run the gated final render, review the frames and conform them with the
 synthesized mix. The whole route, with the lessons from the first film made this
 way, is in [3d-animation-workflow.md](3d-animation-workflow.md).

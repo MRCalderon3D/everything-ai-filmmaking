@@ -12,6 +12,7 @@ custom prompts; never edit them here.
 - character-bible
 - continuity-review
 - edit-plan
+- export-live-session
 - final-mix
 - frame-review
 - full-production

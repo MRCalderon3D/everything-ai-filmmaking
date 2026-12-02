@@ -85,6 +85,7 @@ function schemaNameFor(relPath) {
   if (!/\.ya?ml$/i.test(base)) return null;
   if (relPath === 'project.yaml') return 'project';
   if (relPath === '3d/layout.yaml') return 'layout-3d';
+  if (relPath === '3d/checks.yaml') return 'checks-3d';
   if (relPath.startsWith('3d/assets/')) return 'asset-3d';
   if (relPath.startsWith('3d/render-jobs/')) return 'render-job';
   if (relPath === 'audio/score.yaml') return 'score';

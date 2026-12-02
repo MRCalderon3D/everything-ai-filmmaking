@@ -27,7 +27,9 @@
     "render:shots": "node scripts/render-shots.js",
     "frames:review": "node scripts/frame-review.js",
     "synth": "node scripts/synth-audio.js",
-    "conform": "node scripts/conform-film.js"
+    "conform": "node scripts/conform-film.js",
+    "check:3d": "node scripts/check-3d.js",
+    "live": "node scripts/live-session.js"
   },
   "keywords": [
     "ai-filmmaking",

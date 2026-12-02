@@ -132,15 +132,18 @@ direction, neighbors), required reference assets, and generation flags — see
 ## 3D animation (Blender)
 
 Set `pipeline: 3d` and the same bibles, layout and shot discipline drive a real
-Blender build instead of image and video generation. Characters, sets, rigs, shots
-and lights are versioned bpy scripts run headless (`npm run blender:run`), or you
-build live in Blender through the MCP server. The final render only starts when a
-benchmark says it fits the hour cap, every frame gets an automated review, and the
-`synth` provider composes the score and the sound effects on your machine. Full
-guide: [docs/3d-animation-workflow.md](docs/3d-animation-workflow.md).
+Blender build instead of image and video generation. You choose how the Blender
+work gets made, per project. With `--authoring scripted` (the default), characters,
+sets, rigs, shots and lights are versioned bpy scripts run headless
+(`npm run blender:run`). With `--authoring live`, the assistant builds them in a
+running Blender through the MCP server, saving numbered versions with a
+clock-stamped session log (`npm run live`). Both modes share the motion checks
+(`npm run check:3d`), the render budget, the headless final render and the frame
+review, and the `synth` provider composes the score and the sound effects on your
+machine. Full guide: [docs/3d-animation-workflow.md](docs/3d-animation-workflow.md).
 
 ```bash
-node scripts/create-project.js --title "My Short" --workspace production-my-short --pipeline 3d
+node scripts/create-project.js --title "My Short" --workspace production-my-short --pipeline 3d --authoring live
 ```
 
 ## Structure

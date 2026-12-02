@@ -38,9 +38,12 @@ effects and the score all follow. Its renders stand in for storyboards.
 ## Process
 
 1. Read the shot list, location maps, the lens kit in `project.yaml` and the
-   music brief's sync points.
-2. Build the grey box (`3d/scripts/layout_greybox.py` as a build step, or
-   live): proxies at real scale, one camera per shot, depth-of-field targets.
+   music brief's sync points. Read `authoring_3d` in `project.yaml` (default `scripted`; an asset's `build.method` overrides it).
+2. Build the grey box: proxies at real scale, one camera per shot,
+   depth-of-field targets. Scripted: `3d/scripts/layout_greybox.py` as a build
+   step. Live: build it in the session, save `3d/blend/layout.blend`, and log it
+   with `npm run live -- log` (`rules/3d/live-sessions.md`). Either way the
+   layout file is the starting point for both modes.
 3. Rough the action so durations are honest.
 4. Declare sync points and lighting events with frames.
 5. Playblast to `edit/animatic.mp4`, watch, adjust the scene, repeat.

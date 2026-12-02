@@ -16,7 +16,10 @@ in `3d/build.yaml` and built headless with `blender-run`. In a live MCP
 session the saved `.blend` is the source and the asset spec records
 `build.method: live`. Either way the asset ships with an `asset-3d` spec, a
 clean mesh report and a turnaround that someone compared against the concept
-sheet. Concept images guide the model; they never appear on screen.
+sheet. Concept images guide the model; they never appear on screen. The
+project's `authoring_3d` sets which approach is the default; in live mode
+the artist saves a numbered version after each milestone and logs it with
+`npm run live -- log` (`rules/3d/live-sessions.md`).
 
 ## Responsibilities
 
@@ -35,6 +38,7 @@ sheet. Concept images guide the model; they never appear on screen.
 - look-development
 - character-consistency
 - self-evaluation
+- live-3d-session
 
 ## Collaborates With
 
@@ -47,7 +51,7 @@ sheet. Concept images guide the model; they never appear on screen.
 ## Deliverables
 
 - `3d/scripts/<asset>.py` build scripts and their `3d/build.yaml` steps (scripted approach)
-- `3d/blend/<asset>.blend` build outputs, or saved session files (live approach)
+- `3d/blend/<asset>.blend` build outputs, or `3d/blend/<asset>_v###.blend` logged session versions (live approach)
 - `3d/assets/<ID>.yaml` asset specs validated against `schemas/asset-3d.schema.json`
 - Turnaround sheets in `3d/reviews/` and the mesh check numbers recorded in the spec
 

@@ -375,6 +375,18 @@
       ]
     },
     {
+      "name": "export-live-session",
+      "file": "commands/export-live-session.md",
+      "description": "Export a live session's text blocks and scene inventory into 3d/scripts/live/ and propose build steps that re-run them.",
+      "agents": [
+        "modeling-artist",
+        "animator"
+      ],
+      "skills": [
+        "live-3d-session"
+      ]
+    },
+    {
       "name": "score",
       "file": "commands/score.md",
       "description": "Compose the original score as data in audio/score.yaml and render it to stems with the synth provider.",

@@ -21,7 +21,7 @@ create-project.js — scaffold production/ in a target film project.
 
 Usage:
   node scripts/create-project.js --title "<film title>" [--target <dir>] [--pipeline generative|3d]
-  node scripts/create-project.js --title "<film title>" --workspace <dir> [--pipeline 3d]
+  node scripts/create-project.js --title "<film title>" --workspace <dir> [--pipeline 3d] [--authoring scripted|live]
 
 Options:
   --title <text>   Film title (required). Names the workspace folder too.
@@ -31,6 +31,8 @@ Options:
                    production/), e.g. a parallel production-<slug>/ in a clone.
   --pipeline <p>   generative (default) or 3d. 3d adds the render block,
                    default_providers.render and the 3d/ + audio/ directories.
+  --authoring <a>  3d only: scripted (default; bpy build steps run headless)
+                   or live (a Blender session driven through the MCP server).
   --force          Overwrite an existing production/project.yaml.
   --help           Show this help.
 `;
@@ -59,11 +61,23 @@ function checkPipeline(pipeline) {
   }
 }
 
+/** Resolve the 3D authoring mode: scripted by default, only for pipeline 3d. */
+function checkAuthoring(pipeline, authoring) {
+  if (authoring == null) return pipeline === '3d' ? 'scripted' : null;
+  if (pipeline !== '3d') throw new Error(`--authoring needs pipeline 3d (got pipeline "${pipeline}")`);
+  if (authoring !== 'scripted' && authoring !== 'live') {
+    throw new Error(`authoring must be scripted or live (got "${authoring}")`);
+  }
+  return authoring;
+}
+
 /** Turn a generative project.yaml text into a 3d one, keeping its comments. */
-function apply3d(text) {
+function apply3d(text, authoring = 'scripted') {
   const r = RENDER_DEFAULTS;
+  const renderProvider = authoring === 'live' ? 'blender-mcp' : 'blender-headless';
   const block = [
     'pipeline: 3d                       # generative | 3d (Blender: rules/3d/ + 3D commands)',
+    `authoring_3d: ${authoring.padEnd(20)} # scripted (build steps, headless) | live (MCP session, versioned .blend files)`,
     'render:                            # 3d only: final-render settings',
     `  engine: ${r.engine}                   # cycles (the render driver supports Cycles only)`,
     `  device: ${r.device}                    # optix | cuda | cpu`,
@@ -76,8 +90,9 @@ function apply3d(text) {
     : `${block}\n${text}`;
   out = out.replace(/^[ \t]*#[ \t]*render: blender-headless.*\n/m, '');
   out = /^default_providers:.*$/m.test(out)
-    ? out.replace(/^(default_providers:.*)$/m, '$1\n  render: blender-headless         # blender-headless | blender-mcp')
-    : `${out}\ndefault_providers:\n  render: blender-headless\n`;
+    ? out.replace(/^(default_providers:.*)$/m,
+      `$1\n  render: ${renderProvider.padEnd(24)} # previews and look stills; final renders always run headless`)
+    : `${out}\ndefault_providers:\n  render: ${renderProvider}\n`;
   return out;
 }
 
@@ -94,10 +109,11 @@ function slugifyDir(title) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'untitled';
 }
 
-function buildProjectYaml(title, templateText, { pipeline = 'generative' } = {}) {
+function buildProjectYaml(title, templateText, { pipeline = 'generative', authoring = null } = {}) {
   checkPipeline(pipeline);
+  const mode = checkAuthoring(pipeline, authoring);
   const text = buildBaseProjectYaml(title, templateText);
-  return pipeline === '3d' ? apply3d(text) : text;
+  return pipeline === '3d' ? apply3d(text, mode) : text;
 }
 
 function buildBaseProjectYaml(title, templateText) {
@@ -153,7 +169,8 @@ function main() {
   if (!flags.target || flags.target === true) fatal('--target <dir> or --title required (see --help)');
   if (!flags.title || flags.title === true) fatal('--title "<film title>" is required (see --help)');
   const pipeline = flags.pipeline && flags.pipeline !== true ? String(flags.pipeline) : 'generative';
-  try { checkPipeline(pipeline); } catch (err) { fatal(err.message); }
+  const authoring = flags.authoring && flags.authoring !== true ? String(flags.authoring) : null;
+  try { checkPipeline(pipeline); checkAuthoring(pipeline, authoring); } catch (err) { fatal(err.message); }
   const target = path.resolve(String(flags.target));
   const title = String(flags.title);
   const prodDir = workspace ? target : path.join(target, 'production');
@@ -173,7 +190,7 @@ function main() {
   ];
   const templateFile = templateCandidates.find(exists);
   const templateText = templateFile ? readText(templateFile) : null;
-  writeFileEnsuring(projectFile, buildProjectYaml(title, templateText, { pipeline }));
+  writeFileEnsuring(projectFile, buildProjectYaml(title, templateText, { pipeline, authoring }));
 
   console.log(`create-project: production/ scaffolded at ${prodDir}`);
   console.log(`  project.yaml written for "${title}"${templateText ? ' (from templates/project.yaml)' : ' (minimal, no template found)'}`);

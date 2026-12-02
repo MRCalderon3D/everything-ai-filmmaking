@@ -36,16 +36,22 @@ re-renders draw from the same budget.
 
 ## Process
 
-1. Run `npm run render:budget -- --workspace <ws> --benchmark`. Read
+1. Run `npm run check:3d -- --workspace <ws>` on the file the final jobs use and
+   stop if it fails. Live projects: confirm every final job's `blend` is the last
+   version in `3d/reviews/session-log.md`, and close the GUI Blender. Final renders
+   run headless in both authoring modes.
+2. Run `npm run render:budget -- --workspace <ws> --benchmark`. Read
    `3d/reviews/budget.json`.
-2. If the estimate is over the cap (exit code 2), tune settings per
+3. If the estimate is over the cap (exit code 2), tune settings per
    `render-budgeting` and benchmark again. Escalate creative cuts.
-3. Production-qa confirms the gate: budget present, within cap, look stills approved.
-4. Dry run: `npm run render:shots -- --workspace <ws> --dry-run` shows the
+4. Production-qa confirms the gate: checks passing, budget present, within cap,
+   look stills approved.
+5. Dry run: `npm run render:shots -- --workspace <ws> --dry-run` shows the
    jobs and the gate decision.
-5. Final: `npm run render:shots -- --workspace <ws> [--shot ...]`. Each job
+6. Final: `npm run render:shots -- --workspace <ws> [--shot ...]`. Each job
    writes a generation record and appends its time to `3d/reviews/render-log.json`.
-6. Hand the frames to `/frame-review`.
+7. Hand the frames to `/frame-review`. A fix found there is a new build (scripted)
+   or a new logged version (live), a check run, and a re-render of the touched shots.
 
 ## Outputs
 

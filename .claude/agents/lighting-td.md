@@ -26,7 +26,7 @@ flicker are lighting and sampling problems first.
 - Render look stills at preview quality on the first, middle and last frame of each shot and get them approved.
 - Write benchmark and final render jobs (`3d/render-jobs/*.yaml`, render-job schema) and run `render-budget.js` until the estimate fits the cap.
 - Tune samples, adaptive threshold, volume step and light count before touching resolution or cutting effects.
-- Run `render-shots.js` for finals and re-renders; never pass `--force` without an owner decision written down.
+- Run `render-shots.js` for finals and re-renders, headless in both authoring modes (in live mode, from the last logged version with the GUI Blender closed); never pass `--force` without an owner decision written down.
 - Read frame-review findings and fix the cause (a light, a material, a sample count) before re-rendering the affected frames only.
 
 ## Uses These Skills
@@ -36,6 +36,7 @@ flicker are lighting and sampling problems first.
 - render-budgeting
 - frame-review
 - self-evaluation
+- live-3d-session
 
 ## Collaborates With
 

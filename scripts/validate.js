@@ -48,7 +48,7 @@ const SCHEMA_NAMES = [
   'project', 'story-bible', 'character', 'wardrobe', 'location',
   'location-map', 'prop', 'scene', 'beat', 'shot', 'reference-plan',
   'prompt-package', 'continuity-state', 'generation-record', 'music-brief',
-  'render-job', 'score', 'asset-3d', 'layout-3d',
+  'render-job', 'score', 'asset-3d', 'layout-3d', 'checks-3d',
 ];
 
 const AGENT_SECTIONS = ['Role', 'Responsibilities', 'Uses These Skills',

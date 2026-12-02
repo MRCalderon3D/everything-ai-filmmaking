@@ -1,0 +1,25 @@
+# 3d/checks.yaml: what check-3d measures on the animated film (schemas/checks-3d.schema.json).
+# Run: npm run check:3d -- --workspace <ws>     (writes 3d/reviews/checks.json, exit 1 on a failure)
+# Works in both authoring modes: point blend at the build output (scripted) or the latest
+# saved version (live).
+
+blend: 3d/blend/film.blend          # scripted: the animate step's output; live: 3d/blend/<name>_v###.blend
+# frames: [1, 480]                  # default: frame_start..frame_end from 3d/layout.yaml
+every: 1                            # scan every Nth frame; the last frame is always scanned
+
+contacts:                           # mesh pairs that must not intersect
+  - a: HERO_BODY
+    b: SIDEKICK_BODY
+    allow: [[108, 119]]             # frames where touching is the action (a bump)
+    min_gap_mm: 0                   # raise to the depth of fur or down to keep it from clipping
+
+feet:                               # points that must stay put while planted
+  - point: { object: HERO_RIG, bone: foot.L }
+    max_slide_mm: 0.5
+  - point: { object: HERO_RIG, bone: foot.R }
+    max_slide_mm: 0.5
+
+limbs:                              # hip-to-foot distances that must not stretch
+  - from: { object: HERO_RIG, bone: thigh.L }
+    to: { object: HERO_RIG, bone: foot.L }
+    max_length_m: 0.05

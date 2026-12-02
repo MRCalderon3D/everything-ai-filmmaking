@@ -32,6 +32,12 @@ silently defaulted:
 - `target_runtime` (duration): e.g. `40s`, `12m`.
 - `lens_kit`: allowed focals + glass character (suggest `[28, 50, 85]`
   spherical as the starting kit).
+- `pipeline`: `generative` (default) | `3d` (Blender: `rules/3d/` and the 3D commands).
+- `authoring_3d` (3d only): `scripted` (default; bpy scripts as build steps, run
+  headless, rebuildable from nothing) | `live` (an assistant drives a running
+  Blender through the MCP server; versioned `.blend` files are the source). Live
+  reached a finished film sooner in the A/B tests; scripted needed fewer fixes after
+  the final render. `create-project --pipeline 3d --authoring <mode>` writes it.
 - `image_provider` / `video_provider` / `audio_provider`: from
   `manifests/*-providers.json` — including the no-API paths
   (`harness-native` image, `manual` video, `local` audio).

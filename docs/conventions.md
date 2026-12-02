@@ -38,15 +38,15 @@ shot-planner, continuity-supervisor, prompt-director, image-generation-specialis
 video-generation-specialist, editor, sound-designer, colorist, production-qa,
 modeling-artist, rigging-td, animator, lighting-td, composer.
 
-**Commands (31):** project-init, script-analyze, story-bible, character-bible,
+**Commands (32):** project-init, script-analyze, story-bible, character-bible,
 location-bible, prop-bible, style-bible, visual-development, scene-breakdown,
 shot-list, smart-shot, storyboard, reference-plan, generate-keyframes,
 generate-clips, continuity-review, edit-plan, full-production, humanize,
 music-brief, self-review, ingest-references, build-3d-assets, rig-characters,
 layout-3d, animate-shot, light-shots, render-shots, score, final-mix,
-frame-review.
+frame-review, export-live-session.
 
-**Skills (34):** script-analysis, narrative-structure, character-consistency,
+**Skills (35):** script-analysis, narrative-structure, character-consistency,
 character-sheet-generation, location-design, location-mapping,
 visual-style-development, scene-blocking, cinematography, shot-sequencing,
 storyboard-generation, reference-selection, prompt-compilation, image-generation,
@@ -54,16 +54,16 @@ video-generation, continuity-checking, edit-planning, production-orchestration,
 text-humanization, music-direction, self-evaluation, reference-ingestion,
 performance-direction, 3d-modeling, look-development, rigging, layout-3d,
 character-animation, lighting-rendering, render-budgeting, music-composition,
-sound-synthesis, final-mix, frame-review.
+sound-synthesis, final-mix, frame-review, live-3d-session.
 
-**Rules (32):**
+**Rules (33):**
 `common/`: source-of-truth, project-structure, naming-conventions, asset-provenance, cost-control, approval-policy, self-review, ask-dont-assume.
 `writing/`: screenplay-format, narrative-continuity, prose-style.
 `visual/`: character-consistency, location-consistency, spatial-continuity, visual-language.
 `image/`: image-generation.
 `video/`: video-generation, motion-language, clip-boundaries.
 `audio/`: dialogue, music, sound-effects.
-`3d/` (domain layer, loaded when `pipeline: 3d`): modeling, look-development, rigging, animation, lighting-rendering, render-budget.
+`3d/` (domain layer, loaded when `pipeline: 3d`): modeling, look-development, rigging, animation, lighting-rendering, render-budget, live-sessions.
 `cinema/` (production-type layer): long-form-grammar.
 `commercial/` (production-type layer): platform-deliverables, message-discipline.
 
@@ -75,10 +75,10 @@ layers — never duplicated into a production-type layer.
 
 **Contexts (5):** development, preproduction, production, postproduction, review.
 
-**Schemas (19):** project, story-bible, character, wardrobe, location,
+**Schemas (20):** project, story-bible, character, wardrobe, location,
 location-map, prop, scene, beat, shot, reference-plan, prompt-package,
 continuity-state, generation-record, music-brief, render-job, score,
-asset-3d, layout-3d. Files are `schemas/<name>.schema.json`,
+asset-3d, layout-3d, checks-3d. Files are `schemas/<name>.schema.json`,
 `$id` is `https://everything-ai-filmmaking.dev/schemas/<name>.schema.json`.
 
 **Manifests (9):** profiles.json, agents.json, commands.json, skills.json,
@@ -89,11 +89,11 @@ render-providers.json, harnesses.json.
 video: veo, kling, runway, seedance, fal, manual · audio: elevenlabs, fal, local,
 synth · render: blender-headless, blender-mcp.
 
-**Scripts (16):** install.js, doctor.js, validate.js, sync-harnesses.js,
+**Scripts (18):** install.js, doctor.js, validate.js, sync-harnesses.js,
 create-project.js, compile-prompts.js, build-reference-plan.js,
 generate-assets.js, check-continuity.js, build-board.js, blender-run.js,
 render-budget.js, render-shots.js, frame-review.js, synth-audio.js,
-conform-film.js. Shared helpers live in `scripts/lib/`. `blender-run.js` runs a 3D workspace's
+conform-film.js, check-3d.js, live-session.js. Shared helpers live in `scripts/lib/`. `blender-run.js` runs a 3D workspace's
 `3d/build.yaml` steps in headless Blender and reruns only steps whose script,
 input `.blend`, declared `inputs` (files the script reads, such as
 `3d/layout.yaml`), args, or upstream steps changed (state in
@@ -116,7 +116,15 @@ target through the `synth` audio provider (Blender Python, no API).
 `conform-film.js` joins the rendered shot folders into one gap-free frame
 sequence and writes `edit/final/<slug>_master.mov` (ProRes 422 HQ, PCM
 24-bit) and `<slug>_delivery.mp4` (H.264 CRF 14, BT.709, AAC 320k), checking
-each file's duration with ffprobe.
+each file's duration with ffprobe. `check-3d.js` runs the motion checks in
+`3d/checks.yaml` (intersections outside intended contact frames, planted-foot
+slide, limb stretch) on any animated `.blend` in headless Blender, writes
+`3d/reviews/checks.json`, and exits 1 on a failure. `live-session.js` serves
+`authoring_3d: live` projects: `log` appends a clock-stamped row to
+`3d/reviews/session-log.md`, `next` prints the next free
+`3d/blend/<name>_v###.blend`, and `export` writes a saved file's text blocks
+and a `scene.json` inventory to `3d/scripts/live/<name>/` with candidate
+build steps.
 
 **Hooks (4):** validate-after-write.js, protect-approved-assets.js,
 detect-continuity-drift.js, require-cost-confirmation.js, wired by `hooks/hooks.json`.
@@ -196,7 +204,8 @@ location-mapping, visual-style-development, reference-ingestion, 3d-modeling,
 look-development), production (scene-blocking, cinematography,
 shot-sequencing, storyboard-generation, reference-selection,
 production-orchestration, self-evaluation, performance-direction, rigging,
-layout-3d, character-animation, lighting-rendering, render-budgeting),
+layout-3d, character-animation, lighting-rendering, render-budgeting,
+live-3d-session),
 generation (prompt-compilation, image-generation, video-generation), post
 (continuity-checking, edit-planning, sound-synthesis, final-mix,
 frame-review).
@@ -247,6 +256,7 @@ frame-review).
 | score | composer, sound-designer | music-composition, music-direction |
 | final-mix | sound-designer, composer, editor | sound-synthesis, final-mix |
 | frame-review | production-qa, lighting-td, animator | frame-review, self-evaluation |
+| export-live-session | modeling-artist, animator | live-3d-session |
 
 Commands may reference additional agents/skills in prose, but `Invokes Agents`
 and `Required Skills` lists MUST contain only roster names and MUST include the
@@ -293,11 +303,13 @@ production/
 ├── 3d/                        # pipeline: 3d only
 │   ├── build.yaml             #   build steps run by blender-run (script, blend_in, inputs, outputs, deps, args)
 │   ├── layout.yaml            #   locked timing: shots, cameras, cuts, sync points, events (layout-3d.schema.json)
-│   ├── scripts/               #   bpy scripts: assets, rigs, layout, shots, lights (scripted approach)
-│   ├── blend/                 #   .blend build outputs, or the source files of a live session
+│   ├── checks.yaml            #   motion checks run by check-3d (checks-3d.schema.json)
+│   ├── scripts/               #   bpy scripts: assets, rigs, layout, shots, lights (scripted authoring)
+│   │   └── live/              #   text blocks + scene.json exported from a live session
+│   ├── blend/                 #   .blend build outputs (scripted), or <name>_v###.blend session files (live)
 │   ├── assets/                #   <ID>.yaml asset specs (asset-3d.schema.json)
 │   ├── render-jobs/           #   RJ_*.yaml benchmark and final jobs (render-job.schema.json)
-│   ├── reviews/               #   turnarounds, look stills, budget.json, render-log.json, frame findings, final.md
+│   ├── reviews/               #   turnarounds, look stills, budget.json, render-log.json, checks.json, frame findings, session-log.md (live), final.md
 │   └── logs/                  #   one log per build step and synth run
 └── audio/                     # pipeline: 3d (or any project using the synth provider)
     ├── score.yaml             #   the score as data (score.schema.json)
@@ -404,4 +416,8 @@ commit values.
   Blender or synthesized; concept images are references only
   (`on_screen: false`). `3d/layout.yaml` locks timing before animation,
   every asset has an `asset-3d` spec, and final renders are gated by the
-  `render.budget_hours` estimate and logged against it.
+  `render.budget_hours` estimate and logged against it. `authoring_3d:
+  scripted | live` picks how the Blender work is made (default scripted):
+  build steps run headless, or a live MCP session saved as versioned files
+  (`rules/3d/live-sessions.md`). Both modes share preproduction, layout,
+  checks, render gate, review and audio, and final renders always run headless.

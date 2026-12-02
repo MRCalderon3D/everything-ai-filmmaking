@@ -36,6 +36,7 @@ file against its schema; a file that does not validate does not ship.
 | `score` | An original score as data: instruments (sample maps or synth voices), timed note events, sync points | `production/audio/score.yaml` |
 | `asset-3d` | How a 3D character, set, or prop is built (scripted or live), rigged, shaded, and checked | `production/3d/assets/` |
 | `layout-3d` | The locked timing of a 3D film: shot frame ranges and cameras, cuts, sync points, lighting events | `production/3d/layout.yaml` |
+| `checks-3d` | The motion checks `check-3d` runs on an animated .blend in either authoring mode: intersections outside intended contact frames, planted-foot slide, limb stretch | `production/3d/checks.yaml` |
 | `render-job` | One render request for a 3D project: blend file, frame range or sample frames, preset, output | `production/3d/render-jobs/` |
 
 ## ID patterns (single source: docs/conventions.md)

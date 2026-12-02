@@ -15,7 +15,8 @@ can drive. A rig is an armature with deform bones, a small set of named
 controls, IK where limbs reach for things, stretch where the design squashes,
 aim constraints for eyes, and shape keys for lids and mouths. The rig is
 built by script with `eaf_bpy.rig` in the scripted approach or in the live
-session, and it is not done until a pose test sheet at extreme values shows
+session (following `rules/3d/live-sessions.md`: update the view layer before
+parenting to new objects, then save and log a version), and it is not done until a pose test sheet at extreme values shows
 no collapse, twisting or intersection.
 
 ## Responsibilities
@@ -33,6 +34,7 @@ no collapse, twisting or intersection.
 - rigging
 - character-animation
 - self-evaluation
+- live-3d-session
 
 ## Collaborates With
 

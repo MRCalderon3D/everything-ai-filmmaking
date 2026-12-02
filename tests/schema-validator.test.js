@@ -154,6 +154,11 @@ if (fs.existsSync(schemasDir) && fs.existsSync(templatesDir)) {
   });
   let r = schemaLib.validate(projectSchema, threeD);
   assert.ok(r.valid, `3d project must validate: ${JSON.stringify(r.errors)}`);
+  r = schemaLib.validate(projectSchema, Object.assign({}, threeD, { authoring_3d: 'live' }));
+  assert.ok(r.valid, `authoring_3d live must validate: ${JSON.stringify(r.errors)}`);
+  r = schemaLib.validate(projectSchema, Object.assign({}, threeD, { authoring_3d: 'gui' }));
+  assert.ok(!r.valid && r.errors.some((e) => e.path.includes('authoring_3d')),
+    `authoring_3d "gui" must fail: ${JSON.stringify(r.errors)}`);
   r = schemaLib.validate(projectSchema, Object.assign({}, baseProject, { pipeline: 'vr' }));
   assert.ok(!r.valid && r.errors.some((e) => e.path.includes('pipeline')),
     `pipeline "vr" must fail on the pipeline path: ${JSON.stringify(r.errors)}`);

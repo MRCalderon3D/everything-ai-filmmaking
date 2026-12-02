@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://everything-ai-filmmaking.dev/schemas/checks-3d.schema.json",
+  "title": "3D Motion Checks",
+  "description": "What check-3d measures on an animated .blend (production/3d/checks.yaml), in either authoring mode: intersections between named meshes, planted-foot slide, and limb stretch. Results go to 3d/reviews/checks.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object"],
+      "description": "An object's origin, or a pose bone's head when bone is set.",
+      "properties": {
+        "object": { "type": "string", "minLength": 1 },
+        "bone": { "type": "string", "minLength": 1 }
+      }
+    },
+    "range": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "integer" },
+      "description": "Inclusive [start, end] frames."
+    }
+  },
+  "properties": {
+    "blend": { "type": "string", "minLength": 1, "description": "Workspace-relative .blend to check (the latest live version or the animated build output). --blend overrides." },
+    "frames": { "$ref": "#/$defs/range", "description": "Frames to scan. Default: the layout's frame_start..frame_end." },
+    "every": { "type": "integer", "minimum": 1, "description": "Scan every Nth frame (the last frame is always scanned). Default 1." },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["a", "b"],
+        "properties": {
+          "a": { "type": "string", "minLength": 1, "description": "Mesh object name." },
+          "b": { "type": "string", "minLength": 1, "description": "Mesh object name." },
+          "allow": { "type": "array", "items": { "$ref": "#/$defs/range" }, "description": "Frame ranges where touching is intended (a bump, a hug)." },
+          "min_gap_mm": { "type": "number", "minimum": 0, "description": "Gap to keep outside the allowed ranges (for example the depth of fur or down)." },
+          "sample": { "type": "integer", "minimum": 1, "description": "Measure every Nth vertex for the gap. Default 4." }
+        }
+      }
+    },
+    "feet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["point"],
+        "properties": {
+          "point": { "$ref": "#/$defs/point" },
+          "plant_height_mm": { "type": "number", "minimum": 0, "description": "Height above the ground that still counts as planted. Default 2." },
+          "ground_m": { "type": "number", "description": "World z of the ground. Default: the lowest z the foot reaches." },
+          "max_slide_mm": { "type": "number", "minimum": 0, "description": "Largest move allowed between two planted frames. Default 0.5." }
+        }
+      }
+    },
+    "limbs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "max_length_m"],
+        "properties": {
+          "from": { "$ref": "#/$defs/point" },
+          "to": { "$ref": "#/$defs/point" },
+          "max_length_m": { "type": "number", "exclusiveMinimum": 0, "description": "Longest the limb may get, for example hip to foot." }
+        }
+      }
+    }
+  }
+}

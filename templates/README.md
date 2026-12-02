@@ -25,6 +25,7 @@ production's, keep the structure.
 | `score/score.yaml` | `production/audio/score.yaml` | `score.schema.json` |
 | `asset-3d/asset-3d.yaml` | `production/3d/assets/<ID>.yaml` (pipeline: 3d) | `asset-3d.schema.json` |
 | `layout-3d/layout-3d.yaml` | `production/3d/layout.yaml` (pipeline: 3d) | `layout-3d.schema.json` |
+| `checks-3d/checks-3d.yaml` | `production/3d/checks.yaml` (pipeline: 3d) | `checks-3d.schema.json` |
 | `render-job/render-job.yaml` | `production/3d/render-jobs/<RJ_ID>.yaml` (pipeline: 3d) | `render-job.schema.json` |
 | `storyboard/storyboard.md` | `production/scenes/<SC_ID>/storyboard/storyboard.md` | — (human document) |
 | `storyboard/board-manifest.yaml` | `production/scenes/<SC_ID>/storyboard/board-manifest.yaml` | — (ID-checked by validate.js) |

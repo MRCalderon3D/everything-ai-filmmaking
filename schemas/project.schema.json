@@ -20,6 +20,10 @@
       "enum": ["generative", "3d"],
       "description": "How pictures are made. generative (default when omitted): keyframes and clips from image/video providers. 3d: assets, rigs, animation, lighting, and rendering in Blender through the render providers; loads rules/3d/ and the 3D commands instead of keyframe/clip generation."
     },
+    "authoring_3d": {
+      "enum": ["scripted", "live"],
+      "description": "How a pipeline: 3d project's Blender work is authored. scripted (default when omitted): bpy scripts run as 3d/build.yaml steps by blender-run, so the .blend files are build outputs. live: an assistant drives a running Blender through the MCP for Blender server and versioned .blend files are the source (rules/3d/live-sessions.md). Assets may override with build.method. Final renders run headless through render-shots in both modes."
+    },
     "render": {
       "type": "object",
       "additionalProperties": false,

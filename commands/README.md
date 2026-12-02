@@ -60,12 +60,13 @@ are cross-checked by `npm run validate`.
 | Command | Description |
 |---|---|
 | [layout-3d](layout-3d.md) | Block cameras and timing in a grey-box Blender scene and lock them in `3d/layout.yaml`. |
-| [build-3d-assets](build-3d-assets.md) | Build characters, sets, and props as scripted build steps, with mesh checks, materials, and turnarounds. |
+| [build-3d-assets](build-3d-assets.md) | Build characters, sets, and props as scripted build steps or in a live session, with mesh checks, materials, and turnarounds. |
 | [rig-characters](rig-characters.md) | Rig each character and prove the rig with a pose test sheet. |
 | [animate-shot](animate-shot.md) | Animate one shot to the locked layout and pass the contact, foot-slide, and jitter checks. |
 | [light-shots](light-shots.md) | Light every shot to the style bible and approve look stills before any final render. |
 | [render-shots](render-shots.md) | Benchmark the render budget, then run the gated final render and log its time. |
 | [frame-review](frame-review.md) | Measure every rendered frame, flag defects, and run the full-resolution human review. |
+| [export-live-session](export-live-session.md) | Export a live session's text blocks and scene inventory into `3d/scripts/live/` and propose build steps that re-run them. |
 | [score](score.md) | Compose the original score as data and render it to stems with the `synth` provider. |
 | [final-mix](final-mix.md) | Synthesize the effects, mix to the loudness target, and conform picture and sound. |
 
@@ -100,18 +101,25 @@ A `pipeline: 3d` project keeps the development and preproduction steps and
 replaces generation with Blender work:
 
 ```
-/project-init                # create-project.js --pipeline 3d
+/project-init                # create-project.js --pipeline 3d --authoring scripted|live
 /story-bible → /music-brief → /character-bible → /location-bible → /prop-bible → /style-bible
 /scene-breakdown → /shot-list
 /layout-3d                   # grey-box animatic; locks 3d/layout.yaml
 /score                       # can start as soon as the layout is locked
 /build-3d-assets → /rig-characters
-/animate-shot                # per shot
+/animate-shot                # per shot; npm run check:3d must pass
 /light-shots
-/render-shots                # benchmark, then the budget-gated final render
+/render-shots                # checks, benchmark, then the budget-gated final render (headless)
 /frame-review
 /final-mix                   # effects, mix, conform
+/export-live-session         # live projects, optional: hand the session over to scripts
 ```
+
+The 3D commands work in both authoring modes. `authoring_3d` in `project.yaml`
+picks the default: `scripted` builds every asset, rig, shot and light as a bpy
+script run headless by `blender-run`; `live` builds them in a running Blender
+through the MCP server and saves numbered versions with a clock-stamped log
+(`rules/3d/live-sessions.md`).
 
 The full walkthrough is [docs/3d-animation-workflow.md](../docs/3d-animation-workflow.md).
 

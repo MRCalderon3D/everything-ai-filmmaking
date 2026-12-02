@@ -44,6 +44,7 @@ command → agents → skills map lives in [docs/conventions.md](../docs/convent
 | [character-animation](character-animation/SKILL.md) | Animate to the locked layout with solved contacts, world-locked feet, and numeric motion checks. |
 | [lighting-rendering](lighting-rendering/SKILL.md) | Light shots to the style bible and set Cycles presets, rig-light visibility, and compositing for clean frames. |
 | [render-budgeting](render-budgeting/SKILL.md) | Benchmark sample frames, extrapolate the final-render time, and tune settings until the film fits its hour cap. |
+| [live-3d-session](live-3d-session/SKILL.md) | Author 3D work live in a running Blender through the MCP server, with versioned saves, a clock-stamped log, numeric checks, and a hand-over to scripts. |
 
 ## Generation
 

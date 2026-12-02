@@ -183,6 +183,12 @@
       "category": "production"
     },
     {
+      "name": "live-3d-session",
+      "file": "skills/live-3d-session/SKILL.md",
+      "description": "Author 3D work live in a running Blender through the MCP server, with versioned saves, a clock-stamped log, numeric checks, and a hand-over to scripts.",
+      "category": "production"
+    },
+    {
       "name": "music-composition",
       "file": "skills/music-composition/SKILL.md",
       "description": "Compose an original score as note data (tempo, instruments, events, sync points) that renders through a sampler.",

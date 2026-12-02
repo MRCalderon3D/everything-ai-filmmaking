@@ -14,7 +14,7 @@ normative: MUST, SHOULD, and NEVER carry their RFC-2119 meanings.
 | `image/` | Keyframe and still generation | image-generation |
 | `video/` | Clip generation and motion design | video-generation, motion-language, clip-boundaries |
 | `audio/` | Dialogue, music, and sound work | dialogue, music, sound-effects |
-| `3d/` | Only when `pipeline: 3d`: modeling, rigging, animation, lighting, rendering | modeling, look-development, rigging, animation, lighting-rendering, render-budget |
+| `3d/` | Only when `pipeline: 3d`: modeling, rigging, animation, lighting, rendering | modeling, look-development, rigging, animation, lighting-rendering, render-budget, live-sessions |
 | `cinema/` | Only when `production_type: cinema` | long-form-grammar |
 | `commercial/` | Only when `production_type: commercial` | platform-deliverables, message-discipline |
 
@@ -41,6 +41,9 @@ normative: MUST, SHOULD, and NEVER carry their RFC-2119 meanings.
    `pipeline: 3d`, every task that builds, animates, lights or renders in
    Blender loads `3d/` on top of `visual/`. It is a domain layer and works
    with either production type. Generative projects never load it.
+   `live-sessions` applies when `authoring_3d: live` (or an asset's
+   `build.method: live`): versioned saves, a clock-stamped session log,
+   checks before rendering, and headless final renders.
 7. **Contexts frame, rules govern.** `contexts/` files describe the current
    production phase; they select emphasis, never override policy.
 

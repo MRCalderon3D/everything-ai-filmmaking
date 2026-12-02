@@ -1,0 +1,80 @@
+import bpy
+from eaf_bpy import checks
+
+
+def _key_x(obj, frames_values):
+    for f, x in frames_values:
+        obj.location.x = x
+        obj.keyframe_insert("location", index=0, frame=f)
+    checks.set_linear(obj)
+
+
+def test_planted_slide_counts_only_frames_near_the_ground():
+    track = [(1, (0.0, 0.0, 0.0)), (2, (0.001, 0.0, 0.0)), (3, (0.004, 0.0, 0.0)),
+             (4, (0.2, 0.0, 0.05)), (5, (0.4, 0.0, 0.0))]
+    r = checks.planted_slide(track, plant_height=0.002)
+    assert abs(r["max_slide"] - 0.003) < 1e-9, r
+    assert r["frame"] == 3, r
+
+
+def test_planted_slide_ignores_a_foot_that_never_reaches_the_ground():
+    track = [(f, (0.01 * f, 0.0, 0.3)) for f in range(1, 6)]
+    r = checks.planted_slide(track, plant_height=0.002, ground_z=0.0)
+    assert r["max_slide"] == 0.0 and r["frame"] is None, r
+
+
+def test_world_point_reads_pose_bone_heads():
+    arm = bpy.data.armatures.new("A")
+    rig = bpy.data.objects.new("RIG", arm)
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    b = arm.edit_bones.new("foot")
+    b.head, b.tail = (0.1, 0.2, 0.0), (0.1, 0.3, 0.0)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    rig.location = (1.0, 0.0, 0.0)
+    bpy.context.view_layer.update()
+    p = checks.world_point({"object": "RIG", "bone": "foot"})
+    assert (p - checks.Vector((1.1, 0.2, 0.0))).length < 1e-6, p
+
+
+def test_scan_reports_hits_outside_allowed_ranges_slide_and_stretch():
+    sc = bpy.context.scene
+    sc.frame_start, sc.frame_end = 1, 10
+    bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0, 0, 0))
+    a = bpy.context.active_object
+    a.name = "A"
+    bpy.ops.mesh.primitive_cube_add(size=2.0, location=(3, 0.3, 0.2))   # offset so faces cross, not coincide
+    b = bpy.context.active_object
+    b.name = "B"
+    _key_x(b, [(1, 3.1), (10, 0.1)])          # x = 3.1 - (f - 1) / 3: overlaps A from frame 5 on
+    foot = bpy.data.objects.new("FOOT", None)
+    sc.collection.objects.link(foot)
+    for f in range(1, 11):
+        foot.location = (0.0025 * f, 0.0, 0.0 if f <= 5 else 0.1)
+        foot.keyframe_insert("location", frame=f)
+    spec = {
+        "contacts": [{"a": "A", "b": "B", "allow": [[5, 8]]}],
+        "feet": [{"point": {"object": "FOOT"}, "max_slide_mm": 0.5}],
+        "limbs": [{"from": {"object": "A"}, "to": {"object": "FOOT"}, "max_length_m": 0.01}],
+    }
+    r = checks.scan(spec, range(1, 11))
+    c = r["contacts"][0]
+    assert c["hits"] == [9, 10], c
+    assert c["closest_mm"] == 0.0, c
+    foot_r = r["feet"][0]
+    assert abs(foot_r["max_slide_mm"] - 2.5) < 1e-3 and foot_r["frame"] in (2, 3, 4, 5), foot_r
+    limb = r["limbs"][0]
+    assert abs(limb["max_length_m"] - (((0.025) ** 2 + 0.1 ** 2) ** 0.5)) < 1e-6 and limb["frame"] == 10, limb
+    kinds = sorted(f["check"] for f in r["failures"])
+    assert kinds == ["contact", "foot_slide", "limb_stretch"], r["failures"]
+
+
+def test_scan_passes_a_clean_scene():
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
+    bpy.context.active_object.name = "P"
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(5, 0, 0))
+    bpy.context.active_object.name = "Q"
+    r = checks.scan({"contacts": [{"a": "P", "b": "Q", "min_gap_mm": 10}]}, range(1, 4))
+    assert r["failures"] == [], r
+    assert abs(r["contacts"][0]["closest_mm"] - 4000.0) < 1.0, r
