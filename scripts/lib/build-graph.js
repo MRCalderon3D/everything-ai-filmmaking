@@ -63,7 +63,13 @@ function stepHash(step, readFile, depHashes) {
   }
   for (const input of (step.inputs || []).slice().sort()) {
     h.update(`\ninput:${input}\n`);
-    h.update(crypto.createHash('sha256').update(readFile(input)).digest('hex'));
+    let content;
+    try {
+      content = crypto.createHash('sha256').update(readFile(input)).digest('hex');
+    } catch (_) {
+      content = 'missing'; // an upstream step's output on a clean checkout
+    }
+    h.update(content);
   }
   h.update(`\nargs:${stableJson(step.args || {})}`);
   for (const d of (step.deps || []).slice().sort()) h.update(`\ndep:${d}=${depHashes[d] || ''}`);

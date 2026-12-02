@@ -8,8 +8,10 @@ never reach the frame.
 
 The tooling assumes Blender 5.x (Cycles, with its bundled Python and numpy),
 ffmpeg and ffprobe on the PATH, and Node 18 or newer. Set `BLENDER_PATH` if
-Blender is not in a standard install location. `npm run doctor` reports what
-it finds.
+Blender is not in a standard install location. A `BLENDER_PATH` that points
+nowhere is an error, never a silent fall back to another install.
+`npm run doctor` reports which Blender the scripts will use and whether
+ffmpeg and ffprobe are found.
 
 ## Two ways to author the 3D work
 
@@ -184,13 +186,16 @@ npm run render:shots -- --workspace production-wick
 The benchmark renders the jobs with `preset: benchmark` (a few frames per
 shot at final settings), takes the larger of mean and median seconds per
 frame, multiplies by a safety factor of 1.10, and extrapolates to the whole
-film in `3d/reviews/budget.json`. It exits 2 when the estimate is over the
-cap. Aim the first full pass at about three quarters of the cap so fixes
+film in `3d/reviews/budget.json`. Every shot with a final job needs a
+benchmark job; the frame count comes from the final job. It exits 2 when the
+estimate is over the cap. Aim the first full pass at about three quarters of the cap so fixes
 still fit.
 
 `render:shots` refuses to start unless the estimate plus the final-render
-time already logged in `3d/reviews/render-log.json` fits the cap. Re-render
-single shots with `--shot SH_001_004`. `--force` skips the gate; use it only
+time already logged in `3d/reviews/render-log.json` fits the cap, and it
+blocks any shot the estimate does not cover. Re-render single shots with
+`--shot SH_001_004`. Jobs take their samples (by preset), resolution and
+Cycles device from `project.yaml` unless the job sets them. `--force` skips the gate; use it only
 when the owner has decided to go over.
 
 ## 11. Frame review
@@ -203,7 +208,9 @@ The script measures noise, fireflies, clipped pixels, banding and mean
 luminance on every frame, flags flicker between consecutive frames except
 across cuts and inside declared lighting events, and writes
 `3d/reviews/<stamp>-frames.yaml` plus a contact sheet per shot. It exits 1
-when it has findings.
+when it has findings, and stops with an error when the folder holds no
+frames or two files share a frame number (a preview next to a final).
+Folders starting with a dot are skipped.
 
 That narrows the search. Then look at every contact sheet and at the
 full-resolution frames around each finding and each cut, because the
@@ -224,7 +231,9 @@ seconds with `(frame - frame_start) / fps`.
 Run `/final-mix`. Effects are cues in `audio/sfx.yaml`, each a recipe
 (`rain`, `thunder`, `gust`, `flame_flutter`, `wax_step`, `ignition`) with
 parameters, a start time and a stem name. The mix is `audio/mix.yaml`:
-tracks with gains, a loudness target and a true-peak ceiling.
+tracks with gains, a loudness target and a true-peak ceiling. Score and
+effect stems are written as 32-bit float WAV, so cues that pile up above
+full scale reach the mix intact and the limiter deals with them there.
 
 ```bash
 npm run synth -- score --workspace production-wick --samples <sample root>

@@ -26,7 +26,8 @@ against `render.budget_hours`.
 
 ## Process
 1. Write one benchmark job per shot with its first, middle and last frame at
-   final settings. Pick extra frames where the shot is heaviest (volume,
+   final settings. A final job without a benchmark job for its shot stops the
+   estimate, and the final render refuses any shot the estimate left out. Pick extra frames where the shot is heaviest (volume,
    depth of field, many lights).
 2. Run `npm run render:budget -- --workspace <ws> --benchmark`. The script
    takes the larger of the mean and median seconds per frame per shot,

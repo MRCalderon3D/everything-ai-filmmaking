@@ -44,12 +44,18 @@ def read(path):
 
 
 def write(path, x, sr, bits=24):
+    """bits 16 or 24: PCM, clipped to full scale (finished masters). bits 32:
+    IEEE float, nothing clipped (stems keep their overs for the mix to handle)."""
     x = np.asarray(x, dtype=np.float64)
     if x.ndim == 1:
         x = x[None, :]
     ch, n = x.shape
+    tag = 1
     clipped = np.clip(x, -1.0, 1.0 - 1e-9).T.reshape(-1)
-    if bits == 16:
+    if bits == 32:
+        tag = 3
+        payload = x.T.reshape(-1).astype("<f4").tobytes()
+    elif bits == 16:
         payload = (clipped * 32767.0).round().astype("<i2").tobytes()
     elif bits == 24:
         v = (clipped * 8388607.0).round().astype(np.int32)
@@ -59,10 +65,10 @@ def write(path, x, sr, bits=24):
         b[:, 2] = (v >> 16) & 0xFF
         payload = b.tobytes()
     else:
-        raise ValueError("bits must be 16 or 24")
+        raise ValueError("bits must be 16, 24 or 32")
     block = ch * bits // 8
     header = b"RIFF" + struct.pack("<I", 36 + len(payload)) + b"WAVE"
-    header += b"fmt " + struct.pack("<IHHIIHH", 16, 1, ch, int(sr), int(sr) * block, block, bits)
+    header += b"fmt " + struct.pack("<IHHIIHH", 16, tag, ch, int(sr), int(sr) * block, block, bits)
     header += b"data" + struct.pack("<I", len(payload))
     with open(path, "wb") as fh:
         fh.write(header + payload)

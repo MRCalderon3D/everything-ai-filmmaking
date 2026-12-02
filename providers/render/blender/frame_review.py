@@ -1,9 +1,10 @@
 """Frame-review driver: per-frame stats and per-shot contact sheets.
 
-blender -b --factory-startup --python frame_review.py -- --frames <dir> --out <stats.json>
+blender -b --factory-startup --python frame_review.py -- (--list <frames.json> | --frames <dir>) --out <stats.json>
         [--every N] [--sheets <dir>] [--shots '<json [{id, frame_start, frame_end}]>']
 
-Frames are found recursively as *_####.png / .exr; the number is the frame.
+--list is a JSON object {frame: path} (scripts/frame-review.js builds it, refusing
+duplicates and empty folders). --frames finds *_####.png / .exr recursively instead.
 """
 import json
 import os
@@ -31,11 +32,17 @@ def find_frames(root):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    opts = {"--frames": None, "--out": None, "--every": "1", "--sheets": None, "--shots": "[]", "--cols": "6"}
+    opts = {"--list": None, "--frames": None, "--out": None, "--every": "1", "--sheets": None, "--shots": "[]", "--cols": "6"}
     for i in range(0, len(argv) - 1, 2):
         if argv[i] in opts:
             opts[argv[i]] = argv[i + 1]
-    frames = find_frames(opts["--frames"])
+    if opts["--list"]:
+        with open(opts["--list"], encoding="utf-8") as fh:
+            frames = dict(sorted((int(k), v) for k, v in json.load(fh).items()))
+    else:
+        frames = find_frames(opts["--frames"])
+    if not frames:
+        sys.exit("no frames to review")
     every = max(1, int(opts["--every"]))
     picked = [f for i, f in enumerate(frames) if i % every == 0]
     stats = []

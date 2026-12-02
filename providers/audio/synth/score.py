@@ -75,6 +75,6 @@ def render(spec, out_dir, reverb_rt60=2.2):
         wet = dsp.fft_convolve(placed, ir)[:, :n] * send if send > 0 else 0.0
         stem = (placed * (1.0 - 0.5 * send) + wet) * dsp.undb(float(inst.get("gain_db", 0.0)))
         path = os.path.join(out_dir, f"{name}.wav")
-        wavio.write(path, stem, sr)
+        wavio.write(path, stem, sr, bits=32)  # float: overs survive to the mix
         stems[name] = path
     return stems

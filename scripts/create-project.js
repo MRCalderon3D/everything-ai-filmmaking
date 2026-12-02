@@ -65,7 +65,7 @@ function apply3d(text) {
   const block = [
     'pipeline: 3d                       # generative | 3d (Blender: rules/3d/ + 3D commands)',
     'render:                            # 3d only: final-render settings',
-    `  engine: ${r.engine}                   # cycles | eevee`,
+    `  engine: ${r.engine}                   # cycles (the render driver supports Cycles only)`,
     `  device: ${r.device}                    # optix | cuda | cpu`,
     `  budget_hours: ${r.budget_hours}                  # hard cap on total final-render time, re-renders included`,
     `  preview_samples: ${r.preview_samples}`,

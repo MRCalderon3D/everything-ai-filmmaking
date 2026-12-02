@@ -19,6 +19,20 @@ assert.throws(() => orderSteps([
   { name: 'y', script: 'y.py', deps: ['x'] },
 ]), /dependency cycle: x -> y -> x/);
 
+// --- an input produced by an upstream step is fine before that step has run -------
+{
+  const clean = [
+    { name: 'char_hero', script: 's/hero.py', outputs: ['b/hero.blend'] },
+    { name: 'assemble', script: 's/asm.py', inputs: ['b/hero.blend'], deps: ['char_hero'], outputs: ['b/scene.blend'] },
+  ];
+  const onDisk = { 's/hero.py': 'h', 's/asm.py': 'a' };
+  const rf = (p) => { if (!(p in onDisk)) throw new Error(`ENOENT ${p}`); return Buffer.from(onDisk[p]); };
+  const before = computeHashes(orderSteps(clean), rf);
+  onDisk['b/hero.blend'] = 'BLEND';
+  const after = computeHashes(orderSteps(clean), rf);
+  assert.notStrictEqual(before.assemble, after.assemble, 'the input hash changes once the upstream step writes it');
+}
+
 // --- staleness ----------------------------------------------------------------
 const steps = [
   { name: 'set_attic', script: 's/set.py', outputs: ['b/set.blend'] },

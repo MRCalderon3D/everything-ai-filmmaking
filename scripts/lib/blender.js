@@ -31,7 +31,7 @@ function compareVersions(a, b) {
 }
 
 /**
- * Find a Blender executable. Order: BLENDER_PATH (when it exists), then on
+ * Find a Blender executable. Order: BLENDER_PATH (an error when set but missing), then on
  * Windows the highest "Blender X.Y" under Program Files, then common POSIX
  * locations. Returns the path or null.
  */
@@ -41,7 +41,12 @@ function findBlender({
   exists = fs.existsSync,
   listDir = safeListDir,
 } = {}) {
-  if (env.BLENDER_PATH && exists(env.BLENDER_PATH)) return env.BLENDER_PATH;
+  if (env.BLENDER_PATH) {
+    // A set but wrong BLENDER_PATH is an error: falling back to another install
+    // would silently change which Blender renders the film.
+    if (!exists(env.BLENDER_PATH)) throw new Error(`BLENDER_PATH=${env.BLENDER_PATH} does not exist`);
+    return env.BLENDER_PATH;
+  }
   if (platform === 'win32') {
     const dirs = listDir(WIN_ROOT)
       .filter((d) => /^Blender \d+\.\d+/.test(d))

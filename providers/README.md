@@ -73,8 +73,9 @@ Render providers take a render job (`schemas/render-job.schema.json`), not a
 prompt package. `blender-headless` compiles it into a Blender command line
 (`blender -b <blend> --python render/blender/render_job.py -- --job <json>`)
 and, when run live, spawns Blender and records the frames it wrote. It needs
-no API key, only a Blender binary: `BLENDER_PATH`, or the newest
-`Blender X.Y` under `C:Program FilesBlender Foundation` on Windows.
+no API key, only a Blender binary: `BLENDER_PATH` (an error when set but
+missing), or the newest `Blender X.Y` under `C:\Program Files\Blender Foundation`
+on Windows. Both providers render with Cycles only.
 `blender-mcp` is for a harness connected to a live Blender through the MCP
 for Blender server: it compiles the same job into Python for the
 `execute_blender_code` tool and always returns a `dry_run` record for the

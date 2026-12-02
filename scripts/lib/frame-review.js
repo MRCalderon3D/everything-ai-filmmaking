@@ -54,4 +54,36 @@ function flagFrames(stats, { cuts = [], events = [], thresholds = DEFAULT_THRESH
   return findings;
 }
 
-module.exports = { flagFrames, DEFAULT_THRESHOLDS };
+const path = require('path');
+
+const FRAME_RE = /_(\d{4,})\.(png|exr)$/i;
+
+/**
+ * Rendered frames under root, recursively: [{ frame, path }] sorted by frame.
+ * Dot-folders (scratch such as .conform-seq) are skipped. Two files on one
+ * frame number (a preview next to a final) and an empty or missing folder
+ * are errors, so the review never passes on the wrong frames or on none.
+ * fsLike: { listDir(dir) -> names, isDir(path) -> bool }.
+ */
+function collectFrames(root, fsLike) {
+  const seen = new Map();
+  const walk = (dir) => {
+    for (const name of fsLike.listDir(dir).slice().sort()) {
+      const p = path.join(dir, name);
+      if (fsLike.isDir(p)) {
+        if (!name.startsWith('.')) walk(p);
+        continue;
+      }
+      const m = FRAME_RE.exec(name);
+      if (!m) continue;
+      const frame = parseInt(m[1], 10);
+      if (seen.has(frame)) throw new Error(`frame ${frame} appears twice: ${seen.get(frame)} and ${p}`);
+      seen.set(frame, p);
+    }
+  };
+  if (fsLike.isDir(root)) walk(root);
+  if (!seen.size) throw new Error(`no frames found under ${root} (*_####.png or .exr)`);
+  return [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([frame, p]) => ({ frame, path: p }));
+}
+
+module.exports = { flagFrames, DEFAULT_THRESHOLDS, collectFrames };

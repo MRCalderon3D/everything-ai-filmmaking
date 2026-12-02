@@ -39,9 +39,30 @@ function nextRecordId(ws, scope) {
 }
 
 /** Run one job live; returns { record, timings, seconds }. */
-async function runJob(ws, job, { blenderPath, provider } = {}) {
+/**
+ * Fill a render job from project.yaml: samples by preset (preview ->
+ * render.preview_samples, benchmark and final -> render.final_samples),
+ * resolution from project.resolution, and the Cycles device from
+ * render.device. Values set on the job win. Pure.
+ */
+function resolveJob(job, project = {}) {
+  const r = project.render || {};
+  if (r.engine && r.engine !== 'cycles') {
+    throw new Error(`render.engine "${r.engine}": the render driver supports Cycles only`);
+  }
+  const out = Object.assign({}, job);
+  if (out.samples == null) {
+    const s = out.preset === 'preview' ? r.preview_samples : r.final_samples;
+    if (s != null) out.samples = s;
+  }
+  if (out.resolution == null && project.resolution) out.resolution = project.resolution;
+  return { job: out, device: String(r.device || 'optix').toUpperCase() };
+}
+
+async function runJob(ws, rawJob, { blenderPath, provider, project } = {}) {
+  const { job, device } = resolveJob(rawJob, project || loadProject(ws));
   const prov = provider || require('../../providers/render/blender-headless');
-  const spec = prov.compile(job, { blenderPath, workspace: ws });
+  const spec = prov.compile(job, { blenderPath, workspace: ws, device });
   const scope = job.shot || job.asset || 'SH_000_000';
   spec.meta.record_id = nextRecordId(ws, scope);
   const record = await prov.generate(spec, {
@@ -55,4 +76,4 @@ async function runJob(ws, job, { blenderPath, provider } = {}) {
   return { record, timings, seconds };
 }
 
-module.exports = { loadJobs, loadProject, readTimings, runJob, nextRecordId };
+module.exports = { loadJobs, loadProject, readTimings, resolveJob, runJob, nextRecordId };

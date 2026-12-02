@@ -195,3 +195,21 @@ def test_dsp_envelope_and_reverb_shapes():
     assert env[0] == 0.0 and abs(env[int(0.1 * SR)] - 1.0) < 0.01 and env[-1] < 1e-3
     ir = dsp.synth_ir(1.0, SR, predelay_ms=10, damping=0.3)
     assert ir.shape[0] == 2 and np.max(np.abs(ir[:, : int(0.009 * SR)])) == 0.0
+
+
+def test_wav_float32_keeps_overs():
+    path = os.path.join(tempfile.mkdtemp(), "hot.wav")
+    t = np.arange(SR // 10) / SR
+    s = 1.5 * np.sin(2 * np.pi * 220 * t)
+    wavio.write(path, np.stack([s, s]), SR, bits=32)
+    x, sr = wavio.read(path)
+    assert sr == SR and abs(np.max(np.abs(x)) - 1.5) < 1e-3
+
+
+def test_overlapping_sfx_cues_are_not_clipped_in_the_stem():
+    from synth import sfx
+    out = tempfile.mkdtemp()
+    cues = [{"stem": "weather", "recipe": "thunder", "start_s": 0.2, "gain_db": 6} for _ in range(3)]
+    stems = sfx.render({"sample_rate": SR, "duration_s": 2.0, "cues": cues}, out)
+    x, _ = wavio.read(stems["weather"])
+    assert np.max(np.abs(x)) > 1.0, "summed cues above full scale must survive into the stem for the mix to handle"

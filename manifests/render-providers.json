@@ -7,7 +7,7 @@
       "label": "Blender (headless, background CLI)",
       "env": [],
       "capabilities": {
-        "engines": ["cycles", "eevee"],
+        "engines": ["cycles"],
         "devices": ["optix", "cuda", "cpu"],
         "live": true
       }
@@ -18,7 +18,7 @@
       "label": "Blender (live session through the MCP for Blender server)",
       "env": [],
       "capabilities": {
-        "engines": ["cycles", "eevee"],
+        "engines": ["cycles"],
         "devices": ["optix", "cuda", "cpu"],
         "live": false
       }

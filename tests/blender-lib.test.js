@@ -24,12 +24,13 @@ assert.strictEqual(findBlender({ env: {}, platform: 'win32', ...fs1 }), exe('5.1
 fs1 = fakeFs([exe('5.1')], ['Blender 5.1', 'Blender 5.3']);
 assert.strictEqual(findBlender({ env: {}, platform: 'win32', ...fs1 }), exe('5.1'));
 
-// BLENDER_PATH wins when it exists, is ignored when it does not
+// BLENDER_PATH wins when it exists; a BLENDER_PATH that does not exist is an error
+// (silently falling back to another install would make renders irreproducible)
 fs1 = fakeFs(['D:\\tools\\blender.exe', exe('5.3')], ['Blender 5.3']);
 assert.strictEqual(findBlender({ env: { BLENDER_PATH: 'D:\\tools\\blender.exe' }, platform: 'win32', ...fs1 }),
   'D:\\tools\\blender.exe');
-assert.strictEqual(findBlender({ env: { BLENDER_PATH: 'D:\\gone\\blender.exe' }, platform: 'win32', ...fs1 }),
-  exe('5.3'));
+assert.throws(() => findBlender({ env: { BLENDER_PATH: 'D:\\gone\\blender.exe' }, platform: 'win32', ...fs1 }),
+  /BLENDER_PATH=D:\\gone\\blender\.exe does not exist/);
 
 // nothing installed
 assert.strictEqual(findBlender({ env: {}, platform: 'win32', ...fakeFs([], []) }), null);

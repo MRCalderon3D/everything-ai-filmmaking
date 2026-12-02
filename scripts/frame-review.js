@@ -18,7 +18,7 @@ const { ROOT } = require('./lib/fsx');
 const { parseArgs, helpIfRequested, fatal } = require('./lib/cli');
 const yaml = require('./lib/yaml');
 const { findBlender, blenderArgs } = require('./lib/blender');
-const { flagFrames, DEFAULT_THRESHOLDS } = require('./lib/frame-review');
+const { flagFrames, DEFAULT_THRESHOLDS, collectFrames } = require('./lib/frame-review');
 
 const HELP = `
 frame-review.js — automated frame checks + contact sheets.
@@ -40,13 +40,23 @@ function main() {
   const cuts = layout.cuts || shots.slice(1).map((s) => s.frame_start);
   const events = layout.events || [];
 
+  let frameList;
+  try {
+    frameList = collectFrames(framesDir, {
+      listDir: (d) => fs.readdirSync(d),
+      isDir: (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } },
+    });
+  } catch (err) { fatal(err.message); }
+
   const blender = findBlender();
   if (!blender) fatal('Blender not found: install Blender or set BLENDER_PATH');
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const reviews = path.join(ws, '3d', 'reviews');
   fs.mkdirSync(reviews, { recursive: true });
   const statsFile = path.join(reviews, `${stamp}-stats.json`);
-  const scriptArgs = ['--frames', framesDir, '--out', statsFile, '--every', String(flags.every || 1)];
+  const listFile = path.join(reviews, `${stamp}-frames.json`);
+  fs.writeFileSync(listFile, JSON.stringify(Object.fromEntries(frameList.map((x) => [x.frame, x.path]))));
+  const scriptArgs = ['--list', listFile, '--out', statsFile, '--every', String(flags.every || 1)];
   if (flags.sheets !== false) {
     scriptArgs.push('--sheets', path.join(reviews, `${stamp}-sheets`), '--shots', JSON.stringify(shots));
   }
@@ -55,6 +65,7 @@ function main() {
     factoryStartup: true,
     scriptArgs,
   }), { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  fs.rmSync(listFile, { force: true });
   if (res.status !== 0 || !fs.existsSync(statsFile)) {
     fatal(`Blender review failed: ${(res.stderr || res.stdout || '').split(/\r?\n/).slice(-8).join(' | ')}`);
   }
@@ -76,4 +87,4 @@ function main() {
   process.exit(findings.length ? 1 : 0);
 }
 
-main();
+try { main(); } catch (err) { fatal(err.message); }

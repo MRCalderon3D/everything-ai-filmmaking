@@ -8,6 +8,7 @@
  * frames will land. Provenance is completed after the tool call.
  */
 
+const path = require('path');
 const { makeRecord } = require('../lib/common');
 const { renderSpec } = require('../lib/render-job');
 
@@ -17,18 +18,21 @@ const provider = {
   label: 'Blender (live session through the MCP for Blender server)',
   env: [],
   capabilities: {
-    engines: ['cycles', 'eevee'],
+    engines: ['cycles'],
     devices: ['optix', 'cuda', 'cpu'],
     live: false,
   },
 
   /** render job -> instructions + Python for execute_blender_code. Pure. */
   compile(job, options = {}) {
+    // The live Blender's working directory is unknown, so every path is absolute.
+    const libPath = path.resolve(options.libPath || path.join(__dirname, 'blender'));
+    const workspace = path.resolve(options.workspace || '.');
     const code = [
       'import json, sys',
-      `sys.path.insert(0, ${JSON.stringify(options.libPath || 'providers/render/blender')})`,
+      `sys.path.insert(0, ${JSON.stringify(libPath)})`,
       'import render_job',
-      `render_job.run(json.loads(${JSON.stringify(JSON.stringify(job))}), workspace=${JSON.stringify(options.workspace || '.')})`,
+      `render_job.run(json.loads(${JSON.stringify(JSON.stringify(job))}), workspace=${JSON.stringify(workspace)}, device=${JSON.stringify(String(options.device || 'optix').toUpperCase())})`,
     ].join('\n');
     const spec = renderSpec(provider.id, job, []);
     spec.body.code = code;

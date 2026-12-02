@@ -194,6 +194,11 @@ async function main() {
     const rec = await mod.generate(spec, { dryRun: false });
     assert.strictEqual(rec.status, 'dry_run', 'blender-mcp must always return dry_run');
     assert.ok(/execute_blender_code/.test(rec.notes || ''), 'blender-mcp notes must name execute_blender_code');
+    // the live Blender's working directory is unknown: every path in the code must be absolute
+    const lib = path.join(ROOT, 'providers', 'render', 'blender');
+    assert.ok(spec.body.code.includes(JSON.stringify(lib)), 'blender-mcp code must import from the absolute lib path');
+    const rel = mod.compile(sampleRenderJob(), { workspace: 'production' });
+    assert.ok(rel.body.code.includes(JSON.stringify(path.resolve('production'))), 'a relative workspace is resolved');
   }
 
   for (const entry of providers) {

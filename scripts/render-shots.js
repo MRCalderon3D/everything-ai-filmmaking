@@ -52,7 +52,8 @@ async function main() {
   const plannedSeconds = budget && shots
     ? budget.perShot.filter((s) => shots.includes(s.id)).reduce((a, s) => a + s.seconds, 0)
     : null;
-  const gate = checkRenderGate({ budget, usedSeconds, capHours, plannedSeconds, force: Boolean(flags.force) });
+  const requiredShots = [...new Set(jobs.map((j) => j.shot || j.id))];
+  const gate = checkRenderGate({ budget, usedSeconds, capHours, plannedSeconds, requiredShots, force: Boolean(flags.force) });
   console.log(`budget gate: ${gate.ok ? 'OK' : 'BLOCKED'} — ${gate.reason}`);
   console.log(`jobs: ${jobs.map((j) => j.id).join(', ')}`);
   if (!gate.ok) process.exit(2);

@@ -2,7 +2,7 @@
 /** scripts/lib/render-budget.js: estimate from benchmarks, and the final-render gate. */
 
 const assert = require('assert');
-const { estimateBudget, checkRenderGate } = require('../scripts/lib/render-budget');
+const { estimateBudget, checkRenderGate, budgetShots } = require('../scripts/lib/render-budget');
 
 const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} != ${b}`);
 
@@ -44,5 +44,24 @@ assert.match(gate.reason, /already used/);
 // a partial re-render estimate (subset) is what counts against the remainder
 gate = checkRenderGate({ budget: est, usedSeconds: 9000, capHours: 3, plannedSeconds: 1500 });
 assert.strictEqual(gate.ok, true, 'a small re-render that fits the remainder passes');
+
+// --- every final shot needs a benchmark; frames come from the final job ---------------
+const finals = [
+  { id: 'RJ_SH_001_001_FINAL', shot: 'SH_001_001', frame_start: 1, frame_end: 84 },
+  { id: 'RJ_SH_001_002_FINAL', shot: 'SH_001_002', frame_start: 85, frame_end: 156 },
+];
+const benches = [{ id: 'RJ_SH_001_001_BENCH', shot: 'SH_001_001', frame_start: 4, frame_end: 82 }];
+assert.throws(() => budgetShots({ finalJobs: finals, benchJobs: benches, timingsFor: () => [10] }),
+  /no benchmark for shot SH_001_002/, 'a final shot without a benchmark job fails the estimate');
+const planned = budgetShots({ finalJobs: finals.slice(0, 1), benchJobs: benches, timingsFor: () => [10, 12] });
+assert.deepStrictEqual(planned, [{ id: 'SH_001_001', frames: 84, benchmarkSeconds: [10, 12] }],
+  'frames come from the final job, timings from the benchmark job');
+
+// the gate blocks a render that covers a shot the budget never estimated
+gate = checkRenderGate({ budget: est, usedSeconds: 0, capHours: 3, requiredShots: ['SH_001_001', 'SH_001_009'] });
+assert.strictEqual(gate.ok, false, 'a shot missing from the budget blocks the render');
+assert.match(gate.reason, /SH_001_009/);
+gate = checkRenderGate({ budget: est, usedSeconds: 9000, capHours: 3, plannedSeconds: 0, requiredShots: ['SH_001_009'] });
+assert.strictEqual(gate.ok, false, 'a --shot re-render of an unestimated shot does not plan 0 s');
 
 console.log('render-budget: OK');

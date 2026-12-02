@@ -2,7 +2,8 @@
 /** scripts/lib/frame-review.js: findings from per-frame stats, cut- and event-aware. */
 
 const assert = require('assert');
-const { flagFrames, DEFAULT_THRESHOLDS } = require('../scripts/lib/frame-review');
+const path = require('path');
+const { flagFrames, DEFAULT_THRESHOLDS, collectFrames } = require('../scripts/lib/frame-review');
 
 const clean = (frame, luma = 0.3) => ({
   frame, mean_luma: luma, noise_sigma: 0.004, firefly_count: 0, clipped_frac: 0, banding_score: 0.05,
@@ -44,3 +45,20 @@ assert.strictEqual(flagFrames([Object.assign(clean(470), { clipped_frac: 0.11 })
   opts({ events: [{ frame_start: 465, frame_end: 480, kind: 'fade' }] }))[0].check, 'clipping');
 
 console.log('frame-review: OK');
+
+// --- frame discovery: recursive, no dot-folders, no duplicates, never empty -----------
+const R = path.join(path.sep, 'r');
+const tree = {
+  [R]: ['SH_001_001', 'SH_001_002', '.conform-seq', 'notes.txt'],
+  [path.join(R, 'SH_001_001')]: ['RJ_SH_001_001_FINAL_0001.png', 'RJ_SH_001_001_FINAL_0002.png', 'RJ_SH_001_001_FINAL_timings.json'],
+  [path.join(R, 'SH_001_002')]: ['RJ_SH_001_002_FINAL_0003.png'],
+  [path.join(R, '.conform-seq')]: ['f_0001.png'],
+};
+const fsLike = { listDir: (d) => tree[d] || [], isDir: (p) => Object.prototype.hasOwnProperty.call(tree, p) };
+const found = collectFrames(R, fsLike);
+assert.deepStrictEqual(found.map((x) => x.frame), [1, 2, 3], 'frames from every shot folder, dot-folders skipped');
+assert.ok(found[0].path.split(path.sep).join('/').endsWith('SH_001_001/RJ_SH_001_001_FINAL_0001.png'));
+tree[path.join(R, 'SH_001_002')].push('RJ_SH_001_002_PREVIEW_0003.png');
+assert.throws(() => collectFrames(R, fsLike), /frame 3 appears twice/, 'two jobs on one frame number is an error');
+assert.throws(() => collectFrames('/nowhere', fsLike), /no frames found/, 'an empty or mistyped folder is an error');
+console.log('frame-review discovery: OK');

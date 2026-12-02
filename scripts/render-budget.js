@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseArgs, helpIfRequested, fatal } = require('./lib/cli');
 const { findBlender } = require('./lib/blender');
-const { estimateBudget, fmt } = require('./lib/render-budget');
+const { estimateBudget, budgetShots, fmt } = require('./lib/render-budget');
 const { loadJobs, loadProject, readTimings, runJob } = require('./lib/render-run');
 
 const HELP = `
@@ -50,15 +50,15 @@ async function main() {
     }
   }
 
-  const shots = jobs.map((job) => {
-    const t = readTimings(ws, job);
-    if (!t) fatal(`no timings for ${job.id}: run with --benchmark`);
-    return {
-      id: job.shot || job.id,
-      frames: job.frame_end - job.frame_start + 1,
-      benchmarkSeconds: t.frames.map((f) => f.seconds),
-    };
-  });
+  const finals = loadJobs(ws, { preset: 'final' });
+  let shots;
+  try {
+    shots = budgetShots({
+      finalJobs: finals.length ? finals : jobs,
+      benchJobs: jobs,
+      timingsFor: (job) => { const t = readTimings(ws, job); return t && t.frames.map((f) => f.seconds); },
+    });
+  } catch (err) { fatal(err.message); }
   const est = estimateBudget({ shots, capHours, safety: Number(flags.safety || 1.10) });
   console.log('\nshot          frames   s/frame   total');
   for (const s of est.perShot) {

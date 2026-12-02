@@ -20,7 +20,7 @@ const provider = {
   label: 'Blender (headless, background CLI)',
   env: [],
   capabilities: {
-    engines: ['cycles', 'eevee'],
+    engines: ['cycles'],
     devices: ['optix', 'cuda', 'cpu'],
     live: true,
   },
@@ -33,7 +33,8 @@ const provider = {
       blend: job.blend,
       factoryStartup: true,
       script: RENDER_DRIVER,
-      scriptArgs: ['--job', JSON.stringify(job), '--workspace', options.workspace || '.'],
+      scriptArgs: ['--job', JSON.stringify(job), '--workspace', options.workspace || '.',
+        '--device', String(options.device || 'optix').toUpperCase()],
     });
     const spec = renderSpec(provider.id, job, args);
     spec.body.blender_path = options.blenderPath || null;

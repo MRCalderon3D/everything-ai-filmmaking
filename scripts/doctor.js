@@ -5,7 +5,8 @@
  *
  * Checks: Node version, repo integrity (manifests vs disk), harness wrapper
  * freshness, provider env vars (reports SET/missing by NAME only — values
- * are never printed), and with --target: install-manifest + production/
+ * are never printed), the 3D toolchain (Blender, BLENDER_PATH, ffmpeg,
+ * ffprobe), and with --target: install-manifest + production/
  * workspace sanity.
  */
 
@@ -41,11 +42,11 @@ function checkRepo(report) {
   report.section('Repo integrity (manifests vs disk)');
   const { manifests, errors } = loadManifests(ROOT);
   for (const err of errors) report.fail(`manifests/${err.file}: ${err.message}`);
-  if (!errors.length) report.pass('all 8 manifests parse');
+  if (!errors.length) report.pass(`all ${Object.keys(manifests).length} manifests parse`);
   const lists = [
     ['agents.json', 'agents'], ['commands.json', 'commands'], ['skills.json', 'skills'],
     ['image-providers.json', 'providers'], ['video-providers.json', 'providers'],
-    ['audio-providers.json', 'providers'],
+    ['audio-providers.json', 'providers'], ['render-providers.json', 'providers'],
   ];
   let missing = 0;
   let total = 0;
@@ -118,6 +119,33 @@ function checkEnv(report, manifests) {
   }
 }
 
+/**
+ * 3D toolchain: which Blender the render scripts will use (a set but wrong
+ * BLENDER_PATH fails), and whether ffmpeg/ffprobe are on PATH for the conform.
+ * Missing tools are info, not failures: 2D-only projects need none of them.
+ */
+function checkToolchain(report, { findBlender, which }) {
+  report.section('3D toolchain');
+  let exe = null;
+  try {
+    exe = findBlender();
+    if (exe) report.pass(`Blender: ${exe}`);
+    else report.info('Blender not found — 3D builds and renders need it (install Blender or set BLENDER_PATH)');
+  } catch (err) {
+    report.fail(err.message);
+  }
+  for (const tool of ['ffmpeg', 'ffprobe']) {
+    if (which(tool)) report.pass(`${tool} on PATH`);
+    else report.info(`${tool} not on PATH — the 3D conform and loudness checks need it`);
+  }
+}
+
+function onPath(tool) {
+  const { spawnSync } = require('child_process');
+  const res = spawnSync(tool, ['-version'], { stdio: 'ignore' });
+  return !res.error && res.status === 0;
+}
+
 function checkTarget(report, targetDir) {
   report.section(`Target project: ${targetDir}`);
   if (!exists(targetDir)) {
@@ -176,6 +204,7 @@ function main() {
   const manifests = checkRepo(report);
   checkHarnesses(report);
   checkEnv(report, manifests);
+  checkToolchain(report, { findBlender: require('./lib/blender').findBlender, which: onPath });
   if (flags.target && flags.target !== true) {
     checkTarget(report, path.resolve(String(flags.target)));
   }
@@ -183,3 +212,5 @@ function main() {
 }
 
 if (require.main === module) main();
+
+module.exports = { checkToolchain };

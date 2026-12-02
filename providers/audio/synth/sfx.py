@@ -186,5 +186,5 @@ def render(spec, out_dir):
             bus[:, start:end] += x[:, : end - start]
     paths = {}
     for name, bus in stems.items():
-        paths[name] = wavio.write(os.path.join(out_dir, f"{name}.wav"), bus, sr)
+        paths[name] = wavio.write(os.path.join(out_dir, f"{name}.wav"), bus, sr, bits=32)
     return paths
