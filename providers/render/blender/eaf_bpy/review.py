@@ -17,8 +17,15 @@ import numpy as np
 
 
 def load_pixels(path):
+    """Pixels as stored in the file (display-encoded), whatever the bit depth.
+
+    Blender keeps 8-bit images as stored but converts 16-bit and float files to scene-linear,
+    which made 16-bit renders read darker than the same picture in 8 bits (and the contact
+    sheets built from them came out dark). Non-Color keeps the stored values for both.
+    """
     img = bpy.data.images.load(path, check_existing=False)
     try:
+        img.colorspace_settings.name = "Non-Color"
         w, h = img.size
         px = np.empty(w * h * 4, dtype=np.float32)
         img.pixels.foreach_get(px)

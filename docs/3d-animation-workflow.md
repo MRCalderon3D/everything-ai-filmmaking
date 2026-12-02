@@ -210,7 +210,9 @@ across cuts and inside declared lighting events, and writes
 `3d/reviews/<stamp>-frames.yaml` plus a contact sheet per shot. It exits 1
 when it has findings, and stops with an error when the folder holds no
 frames or two files share a frame number (a preview next to a final).
-Folders starting with a dot are skipped.
+Folders starting with a dot are skipped. Every measurement reads the values stored in
+the file, so an 8-bit and a 16-bit PNG of the same picture give the same numbers and the
+contact sheets match the frames' brightness.
 
 That narrows the search. Then look at every contact sheet and at the
 full-resolution frames around each finding and each cut, because the

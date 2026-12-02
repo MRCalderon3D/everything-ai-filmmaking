@@ -53,3 +53,30 @@ def test_isolated_hot_pixels_are_fireflies():
     spots = [(5 + 5 * i, 10 + (i % 3) * 10) for i in range(10)]
     stats = review.frame_stats(_png("hot", 0.1, spots))
     assert stats["firefly_count"] == 10, stats
+
+
+def _png16(name, encoded):
+    """A 16-bit PNG whose stored (sRGB-encoded) value is `encoded`, like the renders the pipeline writes."""
+    w, h = 64, 48
+    lin = ((encoded + 0.055) / 1.055) ** 2.4 if encoded > 0.04045 else encoded / 12.92
+    img = bpy.data.images.new(name, w, h, alpha=False, float_buffer=True)
+    img.pixels = [lin, lin, lin, 1.0] * (w * h)
+    sc = bpy.context.scene
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_depth = "16"
+    path = os.path.join(tempfile.mkdtemp(), f"{name}.png")
+    img.save_render(path, scene=sc)
+    bpy.data.images.remove(img)
+    return path
+
+
+def test_16bit_frames_read_as_stored_values_and_sheets_keep_brightness():
+    p16 = _png16("mid16", 0.5)
+    stats = review.frame_stats(p16)
+    assert abs(stats["mean_luma"] - 0.5) < 0.02, stats      # same scale as an 8-bit frame of the same picture
+    out = os.path.join(tempfile.mkdtemp(), "sheet16.png")
+    review.contact_sheet([p16], out, cols=1, thumb_width=32)
+    sheet = review.load_pixels(out)
+    assert abs(float(sheet[..., 0].mean()) - 0.5) < 0.02, float(sheet[..., 0].mean())
