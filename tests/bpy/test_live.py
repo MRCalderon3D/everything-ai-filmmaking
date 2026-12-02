@@ -62,3 +62,23 @@ def test_export_with_no_text_blocks_still_writes_the_inventory():
     res = live.export(out, source="bare.blend")
     assert res["texts"] == [], res
     assert os.path.exists(os.path.join(out, "scene.json"))
+
+
+def test_text_names_that_collide_after_sanitizing_get_distinct_files():
+    for name in ("a b", "a_b", "A_B", "???", "é", "x/y.py"):
+        bpy.data.texts.new(name).write(f"# {name}\n")
+    out = tempfile.mkdtemp()
+    written = live.export_texts(out)
+    assert len(written) == 6 and len({p.lower() for p in written}) == 6, written
+    bodies = sorted(open(p, encoding="utf-8").read().splitlines()[1] for p in written)
+    assert bodies == sorted(f"# {n}" for n in ("a b", "a_b", "A_B", "???", "é", "x/y.py")), bodies
+
+
+def test_inventory_is_strict_json_with_id_pointers_by_name():
+    o = bpy.data.objects.new("HOLDER", None)
+    bpy.context.scene.collection.objects.link(o)
+    o["target"] = o
+    o["bad"] = float("nan")
+    custom = {x["name"]: x for x in live.inventory()["objects"]}["HOLDER"]["custom"]
+    assert custom == {"target": "HOLDER", "bad": None}, custom
+    json.dumps(custom, allow_nan=False)

@@ -17,7 +17,7 @@ const { ROOT } = require('./lib/fsx');
 const { parseArgs, helpIfRequested, fatal } = require('./lib/cli');
 const { findBlender, blenderArgs } = require('./lib/blender');
 const {
-  formatStamp, appendRow, nextVersionPath, checkBlend, buildStepSnippet,
+  formatStamp, appendRow, nextVersionPath, checkBlend, buildStepSnippet, relInWorkspace,
 } = require('./lib/live-session');
 
 const HELP = `
@@ -41,9 +41,12 @@ const str = (v) => (v && v !== true ? String(v) : null);
 function log(ws, flags) {
   const milestone = str(flags.milestone);
   if (!milestone) fatal('--milestone "<text>" is required');
-  const blend = str(flags.blend);
+  let blend = str(flags.blend);
   if (blend) {
-    try { checkBlend(blend, { exists: (p) => fs.existsSync(path.join(ws, p)) }); } catch (err) { fatal(err.message); }
+    try {
+      blend = relInWorkspace(ws, blend);
+      checkBlend(blend, { exists: (p) => fs.existsSync(path.join(ws, p)) });
+    } catch (err) { fatal(err.message); }
   }
   const file = path.join(ws, '3d', 'reviews', 'session-log.md');
   const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;

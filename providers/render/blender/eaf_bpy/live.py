@@ -7,6 +7,7 @@ properties, animation ranges, markers) next to them, so the work can be versione
 reviewed and turned into build steps.
 """
 import json
+import math
 import os
 import re
 
@@ -21,14 +22,23 @@ def _safe_name(name):
 
 
 def export_texts(out_dir, source=None):
-    """Write every non-empty text block as <name>.py. Returns the written paths."""
+    """Write every non-empty text block as <name>.py. Returns the written paths.
+
+    Names that collide after sanitizing (or differ only in case, which Windows folds)
+    get a numeric suffix, so no block overwrites another.
+    """
     os.makedirs(out_dir, exist_ok=True)
-    written = []
+    written, taken = [], set()
     for t in bpy.data.texts:
         body = t.as_string()
         if not body.strip():
             continue
-        path = os.path.join(out_dir, _safe_name(t.name))
+        fname, n = _safe_name(t.name), 2
+        stem = fname[:-3]
+        while fname.lower() in taken:
+            fname, n = f"{stem}_{n}.py", n + 1
+        taken.add(fname.lower())
+        path = os.path.join(out_dir, fname)
         head = f"# Exported from {source or bpy.data.filepath or 'an unsaved file'}, text block \"{t.name}\".\n"
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(head + body + ("" if body.endswith("\n") else "\n"))
@@ -37,8 +47,12 @@ def export_texts(out_dir, source=None):
 
 
 def _jsonable(v):
-    if isinstance(v, (bool, int, float, str)) or v is None:
+    if isinstance(v, float):
+        return v if math.isfinite(v) else None       # strict JSON has no NaN or Infinity
+    if isinstance(v, (bool, int, str)) or v is None:
         return v
+    if isinstance(v, bpy.types.ID):
+        return v.name                                # never the repr: it carries a memory address
     if hasattr(v, "to_dict"):
         return _jsonable(v.to_dict())
     if isinstance(v, dict):
@@ -118,5 +132,5 @@ def export(out_dir, source=None):
     texts = export_texts(out_dir, source=source)
     path = os.path.join(out_dir, "scene.json")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(inventory(), fh, indent=1)
+        json.dump(inventory(), fh, indent=1, allow_nan=False)
     return {"texts": texts, "inventory": path}

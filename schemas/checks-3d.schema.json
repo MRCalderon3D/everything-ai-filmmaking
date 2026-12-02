@@ -27,7 +27,7 @@
   "properties": {
     "blend": { "type": "string", "minLength": 1, "description": "Workspace-relative .blend to check (the latest live version or the animated build output). --blend overrides." },
     "frames": { "$ref": "#/$defs/range", "description": "Frames to scan. Default: the layout's frame_start..frame_end." },
-    "every": { "type": "integer", "minimum": 1, "description": "Scan every Nth frame (the last frame is always scanned). Default 1." },
+    "every": { "type": "integer", "minimum": 1, "description": "Run the contact check every Nth frame (the last frame is always included). Feet and limbs are always measured on every frame. Default 1." },
     "contacts": {
       "type": "array",
       "items": {

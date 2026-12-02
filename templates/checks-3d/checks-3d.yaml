@@ -5,7 +5,7 @@
 
 blend: 3d/blend/film.blend          # scripted: the animate step's output; live: 3d/blend/<name>_v###.blend
 # frames: [1, 480]                  # default: frame_start..frame_end from 3d/layout.yaml
-every: 1                            # scan every Nth frame; the last frame is always scanned
+every: 1                            # contacts every Nth frame (feet and limbs always every frame)
 
 contacts:                           # mesh pairs that must not intersect
   - a: HERO_BODY

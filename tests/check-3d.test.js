@@ -30,6 +30,11 @@ const r = resolveSpec({ blend: 'x.blend', feet: [{ point: { object: 'F' } }] }, 
 assert.deepStrictEqual(r.contacts, []);
 assert.strictEqual(r.every, 1);
 
+// the spec is checked against the schema before Blender starts
+assert.throws(() => resolveSpec({ blend: 'x.blend', limbs: [{ from: { object: 'A' }, to: { object: 'B' } }] }, { layout }),
+  /max_length_m/);
+assert.throws(() => resolveSpec({ blend: 'x.blend', contacts: [{ a: 'A' }] }, { layout }), /checks.yaml.*required property "b"/);
+
 // frame lists always end on the last frame
 assert.deepStrictEqual(frameList([1, 10], 4), [1, 5, 9, 10]);
 assert.deepStrictEqual(frameList([3, 5], 1), [3, 4, 5]);

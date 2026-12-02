@@ -219,7 +219,10 @@ npm run check:3d -- --workspace production-quack --blend 3d/blend/quack_v004.ble
 It steps through the film in headless Blender and reports three things:
 intersections between the named meshes outside the frames where touching is
 the action, slide of any foot while it is planted (within 2 mm of its lowest
-point by default), and limbs that stretch past their limit. The report is
+point by default), and limbs that stretch past their limit. A foot that is
+never planted fails too, because it usually means `ground_m` or the plant
+height is wrong (a foot bone's head sits at the ankle, not the sole). `every`
+thins out only the contact check; feet and limbs are measured on every frame. The report is
 `3d/reviews/checks.json`, and the exit code is 1 on any failure. The same
 command works on a build output or a live version. It takes about 35 s for
 480 frames with six body pairs, eight points and two legs.

@@ -61,20 +61,23 @@ def planted_slide(track, plant_height=DEFAULT_PLANT_HEIGHT, ground_z=None):
     """Largest horizontal move between consecutive frames while the point is planted.
 
     track: [(frame, (x, y, z)), ...] in frame order. Planted means z <= ground + plant_height,
-    where the ground is `ground_z` or, when None, the lowest z the point reaches.
-    Returns {"max_slide": meters, "frame": frame of the worst move or None}.
+    where the ground is `ground_z` or, when None, the lowest z the point reaches. Only
+    neighbouring frames are compared, so a step taken between two samples never counts.
+    Returns {"max_slide": meters, "frame": frame of the worst move or None,
+    "planted": number of planted frames}.
     """
     if not track:
-        return {"max_slide": 0.0, "frame": None}
+        return {"max_slide": 0.0, "frame": None, "planted": 0}
     ground = min(p[2] for _f, p in track) if ground_z is None else ground_z
     limit = ground + plant_height
     best, at = 0.0, None
-    for (_f0, p0), (f1, p1) in zip(track, track[1:]):
-        if p0[2] <= limit and p1[2] <= limit:
+    planted = sum(1 for _f, p in track if p[2] <= limit)
+    for (f0, p0), (f1, p1) in zip(track, track[1:]):
+        if f1 - f0 == 1 and p0[2] <= limit and p1[2] <= limit:
             d = ((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2) ** 0.5
             if d > best:
                 best, at = d, f1
-    return {"max_slide": best, "frame": at}
+    return {"max_slide": best, "frame": at, "planted": planted}
 
 
 def _allowed(frame, ranges):
@@ -82,7 +85,11 @@ def _allowed(frame, ranges):
 
 
 def scan(spec, frames):
-    """Step through `frames` and run every check in the spec. Returns a JSON-safe report."""
+    """Run every check in the spec. Returns a JSON-safe report.
+
+    Contacts (the costly check) run on `frames`; feet and limbs run on every frame from the
+    first to the last of `frames`, so skipping frames never hides or invents a slide.
+    """
     sc = bpy.context.scene
     objs = bpy.data.objects
     frames = list(frames)
@@ -97,10 +104,12 @@ def scan(spec, frames):
                for c in contacts]
     tracks = [[] for _ in feet]
     l_state = [{"max_length_m": 0.0, "frame": None} for _ in limbs]
-    for f in frames:
+    sampled = set(frames)
+    every_frame = range(frames[0], frames[-1] + 1) if frames else []
+    for f in every_frame:
         sc.frame_set(f)
         dg = bpy.context.evaluated_depsgraph_get()
-        for spec_c, st in zip(contacts, c_state):
+        for spec_c, st in zip(contacts, c_state if f in sampled else []):
             r = review.clearance(objs[spec_c["a"]], objs[spec_c["b"]], dg, sample=spec_c.get("sample", 4))
             mm = r["distance"] * 1000.0
             if st["closest_mm"] is None or mm < st["closest_mm"]:
@@ -133,8 +142,12 @@ def scan(spec, frames):
         limit = spec_f.get("max_slide_mm", DEFAULT_MAX_SLIDE_MM)
         name = point_name(spec_f["point"])
         feet_out.append({"point": name, "max_slide_mm": round(r["max_slide"] * 1000.0, 4),
-                         "frame": r["frame"], "limit_mm": limit})
-        if r["max_slide"] * 1000.0 > limit:
+                         "frame": r["frame"], "limit_mm": limit, "planted_frames": r["planted"]})
+        if r["planted"] == 0:
+            failures.append({"check": "foot_never_planted", "what": name,
+                             "detail": "never within plant_height_mm of the ground: check ground_m and plant_height_mm "
+                                       "(a foot bone's head is usually the ankle, not the sole)"})
+        elif r["max_slide"] * 1000.0 > limit:
             failures.append({"check": "foot_slide", "what": name,
                              "detail": f"{r['max_slide'] * 1000.0:.2f} mm at frame {r['frame']} (limit {limit} mm)"})
     limbs_out = []

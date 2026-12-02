@@ -4,6 +4,18 @@
  * Blender runner executes, list the frames to scan, and summarize its report.
  */
 
+const fs = require('fs');
+const path = require('path');
+const schemaLib = require('./schema');
+
+let SCHEMA = null;
+/** Schema errors for a parsed 3d/checks.yaml, as "path: message" strings. */
+function specErrors(spec) {
+  SCHEMA = SCHEMA || JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'schemas', 'checks-3d.schema.json'), 'utf8'));
+  const res = schemaLib.validate(SCHEMA, spec);
+  return res.valid ? [] : res.errors.map((e) => `${e.path || '/'}: ${e.message}`);
+}
+
 function validRange(r) {
   return Array.isArray(r) && r.length === 2 && r.every(Number.isInteger) && r[0] <= r[1];
 }
@@ -13,6 +25,8 @@ function validRange(r) {
  * frames ([start, end]) override the spec and the layout gives the fallback range.
  */
 function resolveSpec(spec = {}, { layout = null, blend = null, frames = null } = {}) {
+  const errors = specErrors(spec);
+  if (errors.length) throw new Error(`3d/checks.yaml does not match checks-3d.schema.json: ${errors.slice(0, 5).join('; ')}`);
   const out = {
     blend: blend || spec.blend || null,
     every: spec.every || 1,
@@ -60,4 +74,4 @@ function summarize(report) {
   return { ok: !(report.failures || []).length, lines };
 }
 
-module.exports = { resolveSpec, frameList, summarize };
+module.exports = { resolveSpec, frameList, summarize, specErrors };

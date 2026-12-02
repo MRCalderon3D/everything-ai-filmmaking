@@ -31,8 +31,8 @@ const cell = (s) => String(s == null ? '' : s).replace(/\r?\n/g, ' ').replace(/\
 /** Append one row to the log text (null = no log yet, so the header is written first). */
 function appendRow(existing, { time, milestone, blend = null, notes = '' }) {
   if (!milestone || !String(milestone).trim()) throw new Error('a log row needs a milestone');
-  let text = existing && existing.trim() ? existing.replace(/\r\n/g, '\n') : LOG_HEADER;
-  if (!text.endsWith('\n')) text += '\n';
+  // Trailing blank lines are trimmed: a blank line before the row would end the Markdown table.
+  const text = existing && existing.trim() ? `${existing.replace(/\r\n/g, '\n').replace(/\s+$/, '')}\n` : LOG_HEADER;
   const file = blend ? `\`${blend}\`` : '';
   return `${text}| ${cell(time)} | ${cell(milestone)} | ${file} | ${cell(notes)} |\n`;
 }
@@ -51,6 +51,13 @@ function nextVersionPath(files, name, dir = '3d/blend') {
     return m ? Math.max(n, Number(m[1])) : n;
   }, 0);
   return `${dir}/${name}_v${String(top + 1).padStart(3, '0')}.blend`;
+}
+
+/** A --blend given absolute or relative, as a workspace-relative POSIX path; refuses paths outside it. */
+function relInWorkspace(ws, p) {
+  const rel = path.relative(ws, path.resolve(ws, p));
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) throw new Error(`${p} is outside the workspace ${ws}`);
+  return rel.split(path.sep).join('/');
 }
 
 /** A logged .blend must already be saved and must be a versioned file. */
@@ -82,4 +89,4 @@ function buildStepSnippet({ stem, blend, scripts }) {
   return `${lines.join('\n')}\n`;
 }
 
-module.exports = { LOG_HEADER, formatStamp, appendRow, versionOf, nextVersionPath, checkBlend, buildStepSnippet };
+module.exports = { LOG_HEADER, formatStamp, appendRow, versionOf, nextVersionPath, checkBlend, buildStepSnippet, relInWorkspace };

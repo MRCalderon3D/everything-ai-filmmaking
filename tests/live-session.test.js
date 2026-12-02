@@ -4,7 +4,7 @@
 const assert = require('assert');
 const yaml = require('../scripts/lib/yaml');
 const {
-  formatStamp, appendRow, versionOf, nextVersionPath, checkBlend, buildStepSnippet, LOG_HEADER,
+  formatStamp, appendRow, versionOf, nextVersionPath, checkBlend, buildStepSnippet, LOG_HEADER, relInWorkspace,
 } = require('../scripts/lib/live-session');
 
 // local wall-clock stamp, minutes precision
@@ -18,6 +18,17 @@ const two = appendRow(one, { time: '2026-12-02 10:13', milestone: 'v001 characte
 assert.strictEqual(two.split(LOG_HEADER).length, 2, 'header written once');
 assert.ok(two.endsWith('| 2026-12-02 10:13 | v001 characters | `3d/blend/hero_v001.blend` | a \\| b |\n'), JSON.stringify(two));
 assert.throws(() => appendRow(one, { time: '2026-12-02 10:14', milestone: '' }), /milestone/);
+
+// trailing blank lines never push the new row out of the table
+const padded = appendRow(`${one.replace(/\n/g, '\r\n')}\r\n\r\n`, { time: 't', milestone: 'm' });
+assert.ok(/\| Opened v000\. \|\n\| t \| m \|/.test(padded), JSON.stringify(padded));
+
+// --blend may be absolute or relative, but must sit inside the workspace
+const path = require('path');
+const ws = path.resolve('/films/ws');
+assert.strictEqual(relInWorkspace(ws, '3d/blend/a_v001.blend'), '3d/blend/a_v001.blend');
+assert.strictEqual(relInWorkspace(ws, path.join(ws, '3d', 'blend', 'a_v001.blend')), '3d/blend/a_v001.blend');
+assert.throws(() => relInWorkspace(ws, '../other/a_v001.blend'), /outside the workspace/);
 
 // versions
 assert.strictEqual(versionOf('3d/blend/quack_b_v007.blend'), 7);

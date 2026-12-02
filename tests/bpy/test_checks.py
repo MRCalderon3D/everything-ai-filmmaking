@@ -20,7 +20,7 @@ def test_planted_slide_counts_only_frames_near_the_ground():
 def test_planted_slide_ignores_a_foot_that_never_reaches_the_ground():
     track = [(f, (0.01 * f, 0.0, 0.3)) for f in range(1, 6)]
     r = checks.planted_slide(track, plant_height=0.002, ground_z=0.0)
-    assert r["max_slide"] == 0.0 and r["frame"] is None, r
+    assert r["max_slide"] == 0.0 and r["frame"] is None and r["planted"] == 0, r
 
 
 def test_world_point_reads_pose_bone_heads():
@@ -78,3 +78,29 @@ def test_scan_passes_a_clean_scene():
     r = checks.scan({"contacts": [{"a": "P", "b": "Q", "min_gap_mm": 10}]}, range(1, 4))
     assert r["failures"] == [], r
     assert abs(r["contacts"][0]["closest_mm"] - 4000.0) < 1.0, r
+
+
+def test_feet_are_tracked_every_frame_even_when_contacts_skip_frames():
+    foot = bpy.data.objects.new("STEP", None)
+    bpy.context.scene.collection.objects.link(foot)
+    for f in range(1, 11):                     # planted 1-4, a step through the air 5-6, planted 7-10
+        foot.location = (0.0 if f <= 4 else 0.5, 0.0, 0.05 if f in (5, 6) else 0.0)
+        foot.keyframe_insert("location", frame=f)
+    checks.set_linear(foot)
+    r = checks.scan({"feet": [{"point": {"object": "STEP"}}]}, [1, 4, 7, 10])
+    assert r["feet"][0]["max_slide_mm"] == 0.0, r["feet"]
+    assert r["failures"] == [], r["failures"]
+
+
+def test_planted_slide_never_compares_across_skipped_frames():
+    track = [(1, (0.0, 0.0, 0.0)), (4, (0.5, 0.0, 0.0))]
+    assert checks.planted_slide(track)["max_slide"] == 0.0
+
+
+def test_a_foot_that_is_never_planted_fails_instead_of_passing():
+    foot = bpy.data.objects.new("HIGH", None)
+    bpy.context.scene.collection.objects.link(foot)
+    foot.location = (0.0, 0.0, 0.3)
+    r = checks.scan({"feet": [{"point": {"object": "HIGH"}, "ground_m": 0.0}]}, range(1, 4))
+    assert [f["check"] for f in r["failures"]] == ["foot_never_planted"], r["failures"]
+    assert r["feet"][0]["planted_frames"] == 0, r["feet"]
