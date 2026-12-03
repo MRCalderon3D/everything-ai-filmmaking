@@ -281,6 +281,12 @@ way, is in [3d-animation-workflow.md](3d-animation-workflow.md).
 
 ## Customizing the scaffold
 
+**Trying a comic adaptation?** Follow the experimental
+[comic pilot workflow](comic-workflow.md). Record positions, identities, injuries,
+and object custody per panel, then inspect the actual rendered pages before
+delivery. Passing the scaffold's tests does not establish visual continuity.
+The guide is a manual procedure; existing commands and schemas remain film-specific.
+
 - Add a look: copy a `templates/looks/` preset, adapt, promote to approved.
 - Change rules for your project: edit the installed `rules/` copies in your
   project — they are yours after install.

@@ -173,6 +173,11 @@ hooks/        validate-after-write, protect-approved-assets,
 
 Authoring contract: [docs/conventions.md](docs/conventions.md).
 
+For the experimental manual comic adaptation, follow
+[docs/comic-workflow.md](docs/comic-workflow.md): plan page and panel state,
+inspect rendered identities and continuity, and record evidence before delivery.
+Comic commands and schemas are not implemented by this guide.
+
 ## Providers and keys
 
 Generation is **dry-run by default** — prompts and request specs are written to
