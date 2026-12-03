@@ -66,6 +66,16 @@ function checkBlend(rel, { exists }) {
   if (versionOf(rel) === null) throw new Error(`${rel} is not versioned: save live work as 3d/blend/<name>_v###.blend`);
 }
 
+/** Files a previous export left in an export folder: .py files carrying the export header, and scene.json. */
+function previousExportFiles(entries) {
+  return entries
+    .filter(({ name, head }) => name === 'scene.json' || (name.endsWith('.py') && String(head).startsWith('# Exported from ')))
+    .map(({ name }) => name);
+}
+
+// Double-quoted YAML scalar: JSON string syntax is valid YAML, so # and ": " in names stay text.
+const q = (s) => JSON.stringify(String(s));
+
 /** YAML build steps that re-run exported text-block scripts on the live .blend. */
 function buildStepSnippet({ stem, blend, scripts }) {
   const lines = [
@@ -80,13 +90,13 @@ function buildStepSnippet({ stem, blend, scripts }) {
     const base = path.basename(s, '.py').replace(/[^A-Za-z0-9_]+/g, '_');
     const name = `live_${base}`;
     lines.push(`  - name: ${name}`);
-    lines.push(`    script: ${s}`);
-    lines.push(`    blend_in: ${prev ? `3d/blend/${stem}_${prev}.blend` : blend}`);
+    lines.push(`    script: ${q(s)}`);
+    lines.push(`    blend_in: ${q(prev ? `3d/blend/${stem}_${prev}.blend` : blend)}`);
     if (prev) lines.push(`    deps: [live_${prev}]`);
-    lines.push(`    outputs: [3d/blend/${stem}_${base}.blend]`);
+    lines.push(`    outputs: [${q(`3d/blend/${stem}_${base}.blend`)}]`);
     prev = base;
   }
   return `${lines.join('\n')}\n`;
 }
 
-module.exports = { LOG_HEADER, formatStamp, appendRow, versionOf, nextVersionPath, checkBlend, buildStepSnippet, relInWorkspace };
+module.exports = { LOG_HEADER, formatStamp, appendRow, versionOf, nextVersionPath, checkBlend, buildStepSnippet, relInWorkspace, previousExportFiles };

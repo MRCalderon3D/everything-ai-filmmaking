@@ -4,7 +4,7 @@ A spec (the JSON form of a workspace's 3d/checks.yaml) names what to check:
 
 - contacts: pairs of mesh objects that must not intersect, except in `allow` frame ranges,
   and optionally must keep `min_gap_mm` between them;
-- feet: points (an object, or a pose bone's head) that must not slide while planted;
+- feet: points (an object, or a pose bone's head) that must not drift from where they landed;
 - limbs: point pairs whose distance must stay under `max_length_m` (legs that stretch).
 
 A point is {"object": name} or {"object": armature, "bone": pose bone}.
@@ -58,12 +58,14 @@ def world_point(ref):
 
 
 def planted_slide(track, plant_height=DEFAULT_PLANT_HEIGHT, ground_z=None):
-    """Largest horizontal move between consecutive frames while the point is planted.
+    """Furthest a planted point drifts, horizontally, from where it landed.
 
     track: [(frame, (x, y, z)), ...] in frame order. Planted means z <= ground + plant_height,
-    where the ground is `ground_z` or, when None, the lowest z the point reaches. Only
-    neighbouring frames are compared, so a step taken between two samples never counts.
-    Returns {"max_slide": meters, "frame": frame of the worst move or None,
+    where the ground is `ground_z` or, when None, the lowest z the point reaches. A plant is a
+    run of consecutive planted frames; each is measured from its first frame, so a slow creep
+    adds up instead of hiding under a per-frame limit. A gap in the frame numbers ends the run,
+    so a step taken between two samples never counts.
+    Returns {"max_slide": meters, "frame": frame of the furthest drift or None,
     "planted": number of planted frames}.
     """
     if not track:
@@ -71,12 +73,20 @@ def planted_slide(track, plant_height=DEFAULT_PLANT_HEIGHT, ground_z=None):
     ground = min(p[2] for _f, p in track) if ground_z is None else ground_z
     limit = ground + plant_height
     best, at = 0.0, None
-    planted = sum(1 for _f, p in track if p[2] <= limit)
-    for (f0, p0), (f1, p1) in zip(track, track[1:]):
-        if f1 - f0 == 1 and p0[2] <= limit and p1[2] <= limit:
-            d = ((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2) ** 0.5
+    planted = 0
+    anchor, prev = None, None
+    for f, p in track:
+        if p[2] > limit:
+            anchor, prev = None, f
+            continue
+        planted += 1
+        if anchor is None or prev is None or f - prev != 1:
+            anchor = p
+        else:
+            d = ((p[0] - anchor[0]) ** 2 + (p[1] - anchor[1]) ** 2) ** 0.5
             if d > best:
-                best, at = d, f1
+                best, at = d, f
+        prev = f
     return {"max_slide": best, "frame": at, "planted": planted}
 
 

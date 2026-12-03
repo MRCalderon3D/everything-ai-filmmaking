@@ -64,6 +64,7 @@ function checkPipeline(pipeline) {
 /** Resolve the 3D authoring mode: scripted by default, only for pipeline 3d. */
 function checkAuthoring(pipeline, authoring) {
   if (authoring == null) return pipeline === '3d' ? 'scripted' : null;
+  if (authoring === true) throw new Error('--authoring needs a value: scripted or live');
   if (pipeline !== '3d') throw new Error(`--authoring needs pipeline 3d (got pipeline "${pipeline}")`);
   if (authoring !== 'scripted' && authoring !== 'live') {
     throw new Error(`authoring must be scripted or live (got "${authoring}")`);
@@ -169,7 +170,9 @@ function main() {
   if (!flags.target || flags.target === true) fatal('--target <dir> or --title required (see --help)');
   if (!flags.title || flags.title === true) fatal('--title "<film title>" is required (see --help)');
   const pipeline = flags.pipeline && flags.pipeline !== true ? String(flags.pipeline) : 'generative';
-  const authoring = flags.authoring && flags.authoring !== true ? String(flags.authoring) : null;
+  // A bare --authoring arrives as true and is refused by checkAuthoring, not read as the default.
+  const authoring = flags.authoring == null || flags.authoring === false ? null
+    : flags.authoring === true ? true : String(flags.authoring);
   try { checkPipeline(pipeline); checkAuthoring(pipeline, authoring); } catch (err) { fatal(err.message); }
   const target = path.resolve(String(flags.target));
   const title = String(flags.title);

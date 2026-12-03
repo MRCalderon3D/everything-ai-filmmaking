@@ -43,6 +43,9 @@ assert.strictEqual(gen.authoring_3d, undefined, 'generative projects carry no au
 assert.throws(() => buildProjectYaml('X', template, { authoring: 'live' }), /--authoring needs pipeline 3d/);
 assert.throws(() => buildProjectYaml('X', template, { pipeline: '3d', authoring: 'gui' }),
   /authoring must be scripted or live/);
+// a bare --authoring (no value) is an error, not a silent default
+assert.throws(() => buildProjectYaml('X', template, { pipeline: '3d', authoring: true }),
+  /--authoring needs a value: scripted or live/);
 
 // directory sets
 assert.ok(!workspaceDirs('generative').includes('3d'));
@@ -58,6 +61,13 @@ execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'create-project.js'),
 assert.ok(fs.existsSync(path.join(ws, 'project.yaml')), 'project.yaml at the workspace root');
 assert.ok(fs.existsSync(path.join(ws, '3d', 'scripts')), '3d dirs created');
 assert.ok(!fs.existsSync(path.join(ws, 'production')), 'no nested production/ with --workspace');
+let bare = null;
+try {
+  execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'create-project.js'),
+    '--title', 'Bare', '--workspace', path.join(tmp, 'production-bare'), '--pipeline', '3d', '--authoring'], { stdio: 'pipe' });
+} catch (e) { bare = e; }
+assert.ok(bare && /--authoring needs a value/.test(String(bare.stderr)), 'CLI rejects a bare --authoring');
+assert.ok(!fs.existsSync(path.join(tmp, 'production-bare', 'project.yaml')), 'nothing written on a bare --authoring');
 fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log('create-project: OK');

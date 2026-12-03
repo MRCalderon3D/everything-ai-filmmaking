@@ -13,7 +13,7 @@ def test_planted_slide_counts_only_frames_near_the_ground():
     track = [(1, (0.0, 0.0, 0.0)), (2, (0.001, 0.0, 0.0)), (3, (0.004, 0.0, 0.0)),
              (4, (0.2, 0.0, 0.05)), (5, (0.4, 0.0, 0.0))]
     r = checks.planted_slide(track, plant_height=0.002)
-    assert abs(r["max_slide"] - 0.003) < 1e-9, r
+    assert abs(r["max_slide"] - 0.004) < 1e-9, r     # drift from where it landed at frame 1
     assert r["frame"] == 3, r
 
 
@@ -63,7 +63,7 @@ def test_scan_reports_hits_outside_allowed_ranges_slide_and_stretch():
     assert c["hits"] == [9, 10], c
     assert c["closest_mm"] == 0.0, c
     foot_r = r["feet"][0]
-    assert abs(foot_r["max_slide_mm"] - 2.5) < 1e-3 and foot_r["frame"] in (2, 3, 4, 5), foot_r
+    assert abs(foot_r["max_slide_mm"] - 10.0) < 1e-3 and foot_r["frame"] == 5, foot_r   # 2.5 mm a frame, 4 frames
     limb = r["limbs"][0]
     assert abs(limb["max_length_m"] - (((0.025) ** 2 + 0.1 ** 2) ** 0.5)) < 1e-6 and limb["frame"] == 10, limb
     kinds = sorted(f["check"] for f in r["failures"])
@@ -104,3 +104,18 @@ def test_a_foot_that_is_never_planted_fails_instead_of_passing():
     r = checks.scan({"feet": [{"point": {"object": "HIGH"}, "ground_m": 0.0}]}, range(1, 4))
     assert [f["check"] for f in r["failures"]] == ["foot_never_planted"], r["failures"]
     assert r["feet"][0]["planted_frames"] == 0, r["feet"]
+
+
+def test_planted_slide_adds_up_a_slow_creep_over_the_whole_plant():
+    # 0.4 mm a frame passes a per-frame 0.5 mm limit but drifts almost 1 cm over 25 frames
+    track = [(f, (0.0004 * (f - 1), 0.0, 0.0)) for f in range(1, 26)]
+    r = checks.planted_slide(track)
+    assert abs(r["max_slide"] - 0.0096) < 1e-9 and r["frame"] == 25, r
+
+
+def test_planted_slide_measures_each_plant_from_where_it_landed():
+    # two plants 0.5 m apart, each still: the step between them is not a slide
+    track = [(1, (0.0, 0.0, 0.0)), (2, (0.0, 0.0, 0.0)), (3, (0.25, 0.0, 0.05)),
+             (4, (0.5, 0.0, 0.0)), (5, (0.5003, 0.0, 0.0))]
+    r = checks.planted_slide(track)
+    assert abs(r["max_slide"] - 0.0003) < 1e-9 and r["frame"] == 5, r

@@ -56,4 +56,20 @@ const v = schemaLib.validate(schema, tpl);
 assert.ok(v.valid, JSON.stringify(v.errors));
 assert.ok(!schemaLib.validate(schema, { feet: [{ point: { bone: 'foot.L' } }] }).valid, 'a point needs an object');
 
+// --spec and --out may be absolute paths outside the workspace (resolved, not joined onto it)
+{
+  const os = require('os');
+  const { spawnSync } = require('child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'eaf-c3d-'));
+  const ws = path.join(tmp, 'ws');
+  fs.mkdirSync(ws);
+  const spec = path.join(tmp, 'elsewhere.yaml');
+  fs.writeFileSync(spec, ['blend: x.blend', 'feet: [{ point: {} }]', ''].join('\n'));
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'check-3d.js'), '--workspace', ws, '--spec', spec],
+    { encoding: 'utf8' });
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.stderr, /does not match checks-3d.schema.json/, r.stderr);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
 console.log('check-3d: OK');

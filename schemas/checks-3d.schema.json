@@ -53,7 +53,7 @@
           "point": { "$ref": "#/$defs/point" },
           "plant_height_mm": { "type": "number", "minimum": 0, "description": "Height above the ground that still counts as planted. Default 2." },
           "ground_m": { "type": "number", "description": "World z of the ground. Default: the lowest z the foot reaches." },
-          "max_slide_mm": { "type": "number", "minimum": 0, "description": "Largest move allowed between two planted frames. Default 0.5." }
+          "max_slide_mm": { "type": "number", "minimum": 0, "description": "Furthest a planted foot may drift from where it landed, summed over the whole plant rather than frame by frame. Default 0.5." }
         }
       }
     },

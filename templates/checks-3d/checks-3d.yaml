@@ -13,7 +13,7 @@ contacts:                           # mesh pairs that must not intersect
     allow: [[108, 119]]             # frames where touching is the action (a bump)
     min_gap_mm: 0                   # raise to the depth of fur or down to keep it from clipping
 
-feet:                               # points that must stay put while planted
+feet:                               # points that must not drift from where they landed
   - point: { object: HERO_RIG, bone: foot.L }
     max_slide_mm: 0.5
   - point: { object: HERO_RIG, bone: foot.R }

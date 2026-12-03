@@ -17,7 +17,7 @@ const { ROOT } = require('./lib/fsx');
 const { parseArgs, helpIfRequested, fatal } = require('./lib/cli');
 const { findBlender, blenderArgs } = require('./lib/blender');
 const {
-  formatStamp, appendRow, nextVersionPath, checkBlend, buildStepSnippet, relInWorkspace,
+  formatStamp, appendRow, nextVersionPath, checkBlend, buildStepSnippet, relInWorkspace, previousExportFiles,
 } = require('./lib/live-session');
 
 const HELP = `
@@ -26,7 +26,7 @@ live-session.js — session log, versioned saves and hand-over for live 3D work.
 Usage:
   node scripts/live-session.js log    --workspace <dir> --milestone "<text>" [--blend 3d/blend/<name>_v###.blend] [--notes "<text>"]
   node scripts/live-session.js next   --workspace <dir> --name <name>
-  node scripts/live-session.js export --workspace <dir> --blend 3d/blend/<name>_v###.blend [--out <dir>]
+  node scripts/live-session.js export --workspace <dir> --blend 3d/blend/<name>_v###.blend [--out <dir>] [--force]
 
 log     Appends a row to 3d/reviews/session-log.md with the local time taken from
         the clock. --blend must already be saved and versioned.
@@ -34,6 +34,8 @@ next    Prints the next free versioned path for <name> (for the save in the sess
 export  Writes every non-empty text block as .py and scene.json (objects, parents,
         modifiers, materials, custom properties, animation ranges, markers) to
         3d/scripts/live/<blend name>/, then prints candidate 3d/build.yaml steps.
+        A folder that already holds an export is refused; --force replaces that
+        export (hand edits to its files are lost) and keeps any other files.
 `;
 
 const str = (v) => (v && v !== true ? String(v) : null);
@@ -66,16 +68,32 @@ function next(ws, flags) {
   console.log(`absolute: ${path.join(ws, rel).split(path.sep).join('/')}`);
 }
 
+/** First line of a text file, or '' for anything unreadable. */
+function headOf(file) {
+  try { return fs.readFileSync(file, 'utf8').split(/\r?\n/, 1)[0]; } catch { return ''; }
+}
+
 function exportSession(ws, flags) {
-  const blend = str(flags.blend);
+  let blend = str(flags.blend);
   if (!blend) fatal('--blend 3d/blend/<name>_v###.blend is required');
-  const blendPath = path.resolve(ws, blend);
+  try { blend = relInWorkspace(ws, blend); } catch (err) { fatal(err.message); }
+  const blendPath = path.join(ws, blend);
   if (!fs.existsSync(blendPath)) fatal(`${blendPath} not found`);
   const stem = path.basename(blend, '.blend');
   const outRel = str(flags.out) || `3d/scripts/live/${stem}`;
   const out = path.resolve(ws, outRel);
+  // Re-exporting into the same folder would overwrite hand edits and leave stale scripts behind.
+  const earlier = fs.existsSync(out)
+    ? previousExportFiles(fs.readdirSync(out, { withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => ({ name: e.name, head: headOf(path.join(out, e.name)) })))
+    : [];
+  if (earlier.length && !flags.force) {
+    fatal(`${outRel} already holds an export (${earlier.length} file(s)): pass --force to replace it (hand edits to those files are lost), or --out a new folder`);
+  }
   const blender = findBlender();
   if (!blender) fatal('Blender not found: install Blender or set BLENDER_PATH');
+  for (const name of earlier) fs.rmSync(path.join(out, name), { force: true });
   fs.mkdirSync(out, { recursive: true });
   const report = path.join(out, '.export.json');
   const res = spawnSync(blender, blenderArgs({

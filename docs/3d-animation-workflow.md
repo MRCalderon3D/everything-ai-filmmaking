@@ -218,8 +218,9 @@ npm run check:3d -- --workspace production-quack --blend 3d/blend/quack_v004.ble
 
 It steps through the film in headless Blender and reports three things:
 intersections between the named meshes outside the frames where touching is
-the action, slide of any foot while it is planted (within 2 mm of its lowest
-point by default), and limbs that stretch past their limit. A foot that is
+the action, how far any foot drifts from where it landed while it is planted
+(within 2 mm of its lowest point by default; measured over the whole plant, so a
+slow creep adds up), and limbs that stretch past their limit. A foot that is
 never planted fails too, because it usually means `ground_m` or the plant
 height is wrong (a foot bone's head sits at the ankle, not the sole). `every`
 thins out only the contact check; feet and limbs are measured on every frame. The report is
@@ -349,6 +350,9 @@ that re-run those scripts on the saved file, so text blocks they `exec()`
 still resolve. Keep the steps that redo work and make each one save its
 result. Geometry made by one-off `execute_blender_code` calls is in no text
 block; `scene.json` is the list of what would need a build script.
+Exporting the same file again is refused while its folder holds the earlier
+export. `--force` replaces it, which drops any hand edits to those scripts;
+`--out` writes somewhere new.
 
 ## Practical rules
 

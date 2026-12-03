@@ -37,7 +37,9 @@ re-run those scripts on the saved file, so later changes can go through
 ## Process
 
 1. Confirm `blend` is the last file in `3d/reviews/session-log.md` (or say why not).
-2. Run `npm run live -- export --workspace <ws> --blend <blend>`.
+2. Run `npm run live -- export --workspace <ws> --blend <blend>`. If its folder already
+   holds an export, the run stops: pass `--force` to replace it (hand edits to those
+   scripts are lost; other files stay) or `--out` a new folder.
 3. Read the exported scripts. Mark which ones redo work (bakes, light keys) and which
    are helper libraries other blocks `exec()`.
 4. If the project will keep building from scripts, copy the useful printed steps into

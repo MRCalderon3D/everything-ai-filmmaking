@@ -40,7 +40,7 @@ function main() {
   const { flags } = parseArgs();
   if (!flags.workspace || flags.workspace === true) fatal('--workspace <dir> is required');
   const ws = path.resolve(String(flags.workspace));
-  const specFile = path.join(ws, flags.spec && flags.spec !== true ? String(flags.spec) : '3d/checks.yaml');
+  const specFile = path.resolve(ws, flags.spec && flags.spec !== true ? String(flags.spec) : '3d/checks.yaml');
   if (!fs.existsSync(specFile)) fatal(`${specFile} not found (start from templates/checks-3d/checks-3d.yaml)`);
   const spec = yaml.parse(fs.readFileSync(specFile, 'utf8')) || {};
   const layoutFile = path.join(ws, '3d', 'layout.yaml');
@@ -60,7 +60,7 @@ function main() {
   const blender = findBlender();
   if (!blender) fatal('Blender not found: install Blender or set BLENDER_PATH');
 
-  const out = path.join(ws, flags.out && flags.out !== true ? String(flags.out) : '3d/reviews/checks.json');
+  const out = path.resolve(ws, flags.out && flags.out !== true ? String(flags.out) : '3d/reviews/checks.json');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const jobFile = `${out}.job.json`;
   fs.writeFileSync(jobFile, JSON.stringify({ ...job, frame_list: frameList(job.frames, job.every) }));
