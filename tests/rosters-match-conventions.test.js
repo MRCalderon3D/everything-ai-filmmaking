@@ -16,7 +16,7 @@ function asSortedSet(list) {
 assert.strictEqual(rosters.counts.agents, 22);
 assert.strictEqual(rosters.counts.commands, 32);
 assert.strictEqual(rosters.counts.skills, 35);
-assert.strictEqual(rosters.counts.providers, 17);
+assert.strictEqual(rosters.counts.providers, 18);
 assert.strictEqual(
   ['image', 'video', 'audio', 'render'].reduce((n, k) => n + rosters.providers[k].length, 0),
   rosters.counts.providers, 'Providers line count != names listed');

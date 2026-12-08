@@ -363,6 +363,14 @@ function sectionProviders(report, ctx) {
       else if (!schemaLib.deepEqual(mod.env, entry.env)) problems.push('env differs from manifest');
       if (!mod.capabilities || typeof mod.capabilities !== 'object') problems.push('capabilities missing');
       else if (!schemaLib.deepEqual(mod.capabilities, entry.capabilities)) problems.push('capabilities differ from manifest');
+      const via = mod.capabilities && mod.capabilities.referencesVia;
+      if (via !== undefined) {
+        // Keyframe-conditioned: references feed the keyframes, so the
+        // provider must be a video provider that accepts frame conditioning.
+        if (via !== 'keyframes') problems.push(`referencesVia "${via}" is not supported (only "keyframes")`);
+        if (kind !== 'video') problems.push('referencesVia is only meaningful for video providers');
+        if (!mod.capabilities.startEndFrames) problems.push('referencesVia "keyframes" requires startEndFrames: true');
+      }
       if (typeof mod.compile !== 'function') problems.push('compile() missing');
       if (typeof mod.generate !== 'function') problems.push('generate() missing');
       report.check(problems.length === 0,

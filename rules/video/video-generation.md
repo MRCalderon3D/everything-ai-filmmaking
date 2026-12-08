@@ -9,7 +9,7 @@ is locked before the call.
 ## Scope
 
 Video layer (visual and image layer rules also apply). Governs every video
-provider call — veo, kling, runway, seedance, fal — and the prompt packages,
+provider call — veo, kling, runway, seedance, fal, manual, comfyui — and the prompt packages,
 frames, and records around clips.
 
 ## Core Principles
@@ -39,6 +39,11 @@ frames, and records around clips.
   oversize.
 - Reference image count MUST NOT exceed `referenceImages`; aspect ratio MUST
   be in `aspectRatios`. `compile` MUST fail loudly on any violation.
+- Keyframe-conditioned providers (`referencesVia: keyframes`, e.g. the local
+  `comfyui` Wan 2.2 provider) take no reference images: the reference plan is
+  enforced at `/generate-keyframes` against the image provider's budget, the
+  video package carries the references as provenance only, and a live clip
+  MUST NOT run without an approved start keyframe.
 - Providers without `startEndFrames` MUST NOT be assigned clips that join
   other clips on matched frames; route those to a capable provider or
   re-plan the boundary.
@@ -55,6 +60,11 @@ frames, and records around clips.
   handoff lists the exact frames and reference files to upload, and the
   generation record is completed with the downloaded clip. Keyframe
   conditioning carries the look; the pasted prompt stays motion-first.
+- The `comfyui` video provider (Wan 2.2 image-to-video on a self-hosted
+  ComfyUI) is keyframe-conditioned the same way: motion-first prompt, lens
+  look baked into the start keyframe, an optional end keyframe for matched
+  boundaries. Local generation is free per clip but not free of discipline —
+  records, seeds, and the one-variable reroll rule apply unchanged.
 - Models overact by default: prompts MUST carry playable behavior from the
   shot's `performance` block, never emotion adjectives ("terrified"), and
   declared intensity is written contained-or-below to photograph believable

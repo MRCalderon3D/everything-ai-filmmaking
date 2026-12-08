@@ -94,7 +94,7 @@
       "description": "Default generation backends per kind; commands may override per run.",
       "properties": {
         "image": { "enum": ["fal", "replicate", "comfyui", "harness-native", "gemini"] },
-        "video": { "enum": ["veo", "kling", "runway", "seedance", "fal", "manual"] },
+        "video": { "enum": ["veo", "kling", "runway", "seedance", "fal", "manual", "comfyui"] },
         "audio": { "enum": ["elevenlabs", "fal", "local", "synth"] },
         "render": { "enum": ["blender-headless", "blender-mcp"] }
       }

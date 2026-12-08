@@ -63,6 +63,18 @@ assert.deepStrictEqual(tight.optional, [], 'no budget left for optional referenc
 assert.ok(tight.notes.some((n) => n.startsWith('ESCALATE')),
   `over-budget required must escalate via notes: ${JSON.stringify(tight.notes)}`);
 
+// --- keyframe-conditioned video (comfyui): references feed the keyframes -----
+const comfyCaps = require('../providers/video/comfyui').capabilities;
+const viaKeyframes = selectReferences(shot, manifest, comfyCaps);
+assert.deepStrictEqual(viaKeyframes.required.map((e) => e.asset_id), wideRequired,
+  'keyframe-conditioned plans keep every required reference');
+assert.deepStrictEqual(viaKeyframes.optional.map((e) => e.asset_id), ['LOOK_NEON_NOIR_MASTER_V02'],
+  'style still rides along: the keyframe step decides the budget');
+assert.ok(!viaKeyframes.notes.some((n) => n.startsWith('ESCALATE')),
+  `no escalation for a keyframe-conditioned provider: ${JSON.stringify(viaKeyframes.notes)}`);
+assert.ok(viaKeyframes.notes.some((n) => n.includes('/generate-keyframes')),
+  'the plan says where the reference budget applies');
+
 // --- full plan document validates against the real schema --------------------
 const refPlanSchema = require('../schemas/reference-plan.schema.json');
 const doc = buildPlanDocument(shot, manifest, 'veo', veoCaps);

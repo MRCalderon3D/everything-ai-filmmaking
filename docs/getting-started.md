@@ -201,7 +201,8 @@ node scripts/generate-assets.js     --shot <shot.yaml> --kind video --live --yes
 
 Provider notes the compiler already handles for you: Veo takes cinematography
 language first; FLUX-class image models are lens-literal; Runway Gen-4 video
-prompts are motion-only — its lens look rides in the keyframe.
+prompts are motion-only — its lens look rides in the keyframe (the same holds
+for `manual` and the local `comfyui` video provider).
 
 **Zero-API-cost images:** if your harness can generate images itself — Codex
 does, with gpt-image through your subscription — set
@@ -225,6 +226,23 @@ MCP tool, or hand generation in any image UI), and `local` for audio (DAW,
 recorded VO, licensed music). In all three, the scaffold compiles the full
 spec, hands it over, and the downloaded result completes its provenance
 record.
+
+**Generating video locally on your own GPU** (ComfyUI + Wan 2.2): set
+`default_providers.video: comfyui` and `COMFYUI_HOST` (e.g.
+`127.0.0.1:8188`), with ComfyUI running and the model files from its
+"Wan 2.2 14B Image to Video" template installed. This provider is
+keyframe-conditioned: build the reference plan as usual, spend the
+references on the keyframes at `/generate-keyframes`, and the clip is
+animated from the approved start frame (plus an end frame for matched
+boundaries) with a motion-first prompt. Clips are up to 5 seconds at 16 fps
+and cost $0 per attempt. Wan renders at its trained 480p or 720p tiers: a
+project `resolution` of 1080p-class delivery renders at 720p (several times
+slower than 480p), smaller deliveries at 480p — upscale to delivery in post:
+
+```bash
+node scripts/compile-prompts.js --shot <shot.yaml> --provider comfyui
+node scripts/generate-assets.js --shot <shot.yaml> --provider comfyui --kind video --live --yes
+```
 
 ## 7. Review and assemble
 

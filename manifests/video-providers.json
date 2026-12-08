@@ -122,6 +122,26 @@
         ],
         "audio": false
       }
+    },
+    {
+      "id": "comfyui",
+      "file": "providers/video/comfyui.js",
+      "label": "ComfyUI Wan 2.2 image-to-video (self-hosted)",
+      "env": [
+        "COMFYUI_HOST"
+      ],
+      "capabilities": {
+        "maxDurationSeconds": 5,
+        "referenceImages": 0,
+        "referencesVia": "keyframes",
+        "startEndFrames": true,
+        "aspectRatios": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "audio": false
+      }
     }
   ],
   "snapshot_date": "2026-07-14"

@@ -27,6 +27,7 @@
 const path = require('path');
 const { exists, readText, writeFileEnsuring, toPosix } = require('./lib/fsx');
 const { loadProvider } = require('./lib/providers');
+const { referenceBudget } = require('../providers/lib/common');
 const { parseArgs, helpIfRequested, fatal } = require('./lib/cli');
 const yaml = require('./lib/yaml');
 
@@ -255,9 +256,14 @@ function selectReferences(shot, manifest, capabilities) {
     }
   }
 
-  // 6: style, only while budget remains
-  const capacity = typeof capabilities.referenceImages === 'number'
-    ? capabilities.referenceImages : Infinity;
+  // 6: style, only while budget remains. Keyframe-conditioned video
+  // providers take no reference inputs: the plan feeds the keyframe step,
+  // whose image provider enforces its own budget at /generate-keyframes.
+  const capacity = referenceBudget(capabilities);
+  if (capabilities && capabilities.referencesVia === 'keyframes') {
+    notes.push('keyframe-conditioned provider: these references condition the start/end keyframes ' +
+      '(the image provider budget applies at /generate-keyframes); the video request carries only the approved keyframes');
+  }
   const styleCandidates = usable.filter((a) => a.type === 'style' || purposeOf(a) === 'style');
   const stylePick = best(styleCandidates.filter(listedOptional)) || best(styleCandidates);
   if (stylePick && !chosen.has(stylePick.id)) {

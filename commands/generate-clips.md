@@ -89,6 +89,13 @@ spec, and continuity fields.
   user pastes, generates, downloads the clip into the shot's `generations/`
   directory, and the record is completed like any API run — provenance is
   not optional because the API was a browser.
+- **Local generation (`--provider comfyui`)**: Wan 2.2 image-to-video on your
+  own ComfyUI (`COMFYUI_HOST`). Keyframe-conditioned: every shot needs an
+  approved start keyframe (an end keyframe switches to first-last-frame
+  conditioning); the shot's references were spent on the keyframes and ride
+  in the record as provenance. Clips are capped at 5 s (16 fps, 480p by
+  default) and cost nothing per attempt, so the cost gate prints $0 — the
+  reroll discipline still applies, because GPU minutes are the budget.
 - Run `/continuity-review` after each scene's clips before approving; an
   approved clip is immutable and only superseded by a new version.
 - Related: `/generate-keyframes` (upstream), `/continuity-review` (audit),

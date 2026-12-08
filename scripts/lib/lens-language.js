@@ -50,6 +50,9 @@ const PROVIDER_LENS_POLICY = {
   // image-to-video): the lens look rides in the uploaded frames, and the
   // pasted prompt stays motion-first.
   manual: 'keyframe_only',
+  // Local Wan 2.2 image-to-video (ComfyUI): the start keyframe carries the
+  // framing, lens, identity and set; the prompt describes the motion.
+  comfyui: 'keyframe_only',
 };
 
 function lensPolicy(providerId, kind) {

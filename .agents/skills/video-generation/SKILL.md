@@ -22,7 +22,9 @@ duration caps, reference limits — with provenance and cost control throughout.
 - Prompt packages under `production/scenes/<SC_ID>/prompts/<provider>/`.
 - Approved start/end keyframes from `production/generations/`.
 - Provider capabilities (`manifests/video-providers.json`): veo, kling, runway,
-  seedance, fal — maxDurationSeconds, referenceImages, startEndFrames, audio.
+  seedance, fal, manual, comfyui — maxDurationSeconds, referenceImages,
+  startEndFrames, audio, and `referencesVia: keyframes` for providers whose
+  references ride in the keyframes (comfyui: local Wan 2.2 image-to-video).
 
 ## Process
 1. Match shots to providers by capability: shots needing start+end conditioning
@@ -37,7 +39,10 @@ duration caps, reference limits — with provenance and cost control throughout.
    directs subject action, camera move, and pace. Re-describing appearance
    invites the model to repaint it.
 4. Dry-run by default: write request spec + pending generation record; review
-   duration, aspect, frames, references against the provider's caps.
+   duration, aspect, frames, references against the provider's caps. For a
+   keyframe-conditioned provider (`referencesVia: keyframes`, e.g. comfyui)
+   the approved start keyframe is mandatory and is the only identity input:
+   check it against the masters before the clip, not after.
 5. Estimate batch cost (clips × duration × rate), get explicit confirmation,
    verify env vars, then run live; never log keys.
 6. Reroll discipline: hold frames constant and vary motion text, or hold text

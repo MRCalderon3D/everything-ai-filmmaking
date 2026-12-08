@@ -85,8 +85,8 @@ asset-3d, layout-3d, checks-3d. Files are `schemas/<name>.schema.json`,
 image-providers.json, video-providers.json, audio-providers.json,
 render-providers.json, harnesses.json.
 
-**Providers (17):** image: fal, replicate, comfyui, harness-native, gemini ·
-video: veo, kling, runway, seedance, fal, manual · audio: elevenlabs, fal, local,
+**Providers (18):** image: fal, replicate, comfyui, harness-native, gemini ·
+video: veo, kling, runway, seedance, fal, manual, comfyui · audio: elevenlabs, fal, local,
 synth · render: blender-headless, blender-mcp.
 
 **Scripts (18):** install.js, doctor.js, validate.js, sync-harnesses.js,
@@ -335,6 +335,7 @@ module.exports = {
   capabilities: {               // hard limits validate.js checks prompts against
     maxDurationSeconds: 8,      // video only
     referenceImages: 3,         // max reference inputs, 0 if unsupported
+    // referencesVia: 'keyframes', // optional, video only (see below)
     startEndFrames: true,       // supports first/last frame conditioning
     aspectRatios: ['16:9', '9:16', '1:1'],
     audio: false,
@@ -349,6 +350,19 @@ module.exports = {
 `generate` MUST default to dry-run (writes the request spec and a pending
 generation record, calls no network) and MUST refuse to run live when a required
 env var is missing. Never log API keys.
+
+`referencesVia: 'keyframes'` marks a **keyframe-conditioned** video provider:
+the model takes no separate reference images (`referenceImages: 0`), and
+identity, wardrobe, set and look ride in the approved start/end keyframes that
+`/generate-keyframes` produced from the shot's reference plan. For these
+providers `referenceBudget()` (`providers/lib/common.js`) is unbounded:
+`build-reference-plan.js` keeps every required reference (the image provider's
+budget applies at the keyframe step), `compile-prompts.js` carries them in the
+video package as provenance, and `compile()` records them in
+`meta.references_used` without sending them. The video prompt is motion-first
+(`keyframe_only` lens policy). `validate.js` accepts the flag only on video
+providers with `startEndFrames: true`. Current user: `comfyui` (video, local
+Wan 2.2 image-to-video), which requires a `start_frame` for live runs.
 
 Render providers (`providers/render/`, kind `render`) take a render job
 (`schemas/render-job.schema.json`) instead of a prompt package:

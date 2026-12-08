@@ -44,13 +44,28 @@ function refId(ref) {
   return ref.asset_id || ref.id || ref.image_path;
 }
 
+/**
+ * How many reference images a package for this provider may carry.
+ * Keyframe-conditioned providers (capabilities.referencesVia === 'keyframes')
+ * take no separate reference inputs: the shot's references conditioned the
+ * approved keyframes upstream (where the image provider's budget applies)
+ * and ride along in the video package as provenance only — so the video
+ * package itself is unbudgeted.
+ */
+function referenceBudget(capabilities) {
+  if (!capabilities) return Infinity;
+  if (capabilities.referencesVia === 'keyframes') return Infinity;
+  return typeof capabilities.referenceImages === 'number' ? capabilities.referenceImages : Infinity;
+}
+
 /** Capability checks shared by compile() implementations. */
 function checkCapabilities(pkg, capabilities, providerId) {
   const problems = [];
   const params = packageParams(pkg);
   const refs = Array.isArray(pkg.references) ? pkg.references : [];
-  if (typeof capabilities.referenceImages === 'number' && refs.length > capabilities.referenceImages) {
-    problems.push(`${refs.length} reference images exceed provider limit ${capabilities.referenceImages}`);
+  const budget = referenceBudget(capabilities);
+  if (refs.length > budget) {
+    problems.push(`${refs.length} reference images exceed provider limit ${budget}`);
   }
   if (capabilities.maxDurationSeconds && params.duration_seconds &&
       params.duration_seconds > capabilities.maxDurationSeconds) {
@@ -171,6 +186,7 @@ module.exports = {
   packageParams,
   refImage,
   refId,
+  referenceBudget,
   checkCapabilities,
   makeRecord,
   markSucceeded,

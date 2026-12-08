@@ -59,7 +59,7 @@ const img = manifests['image-providers.json'].providers;
 const vid = manifests['video-providers.json'].providers;
 const aud = manifests['audio-providers.json'].providers;
 assert.deepStrictEqual(img.map((p) => p.id), ['fal', 'replicate', 'comfyui', 'harness-native', 'gemini']);
-assert.deepStrictEqual(vid.map((p) => p.id), ['veo', 'kling', 'runway', 'seedance', 'fal', 'manual']);
+assert.deepStrictEqual(vid.map((p) => p.id), ['veo', 'kling', 'runway', 'seedance', 'fal', 'manual', 'comfyui']);
 assert.deepStrictEqual(aud.map((p) => p.id), ['elevenlabs', 'fal', 'local', 'synth']);
 for (const p of [...img, ...vid, ...aud]) {
   assert.ok(p.file && typeof p.label === 'string' && Array.isArray(p.env) &&
@@ -72,6 +72,14 @@ assert.strictEqual(veo.capabilities.referenceImages, 3);
 assert.strictEqual(veo.capabilities.audio, true);
 assert.deepStrictEqual(veo.capabilities.aspectRatios, ['16:9', '9:16']);
 assert.strictEqual(vid.find((p) => p.id === 'kling').capabilities.maxDurationSeconds, 10);
+const comfyVideo = vid.find((p) => p.id === 'comfyui');
+assert.strictEqual(comfyVideo.capabilities.referencesVia, 'keyframes');
+assert.strictEqual(comfyVideo.capabilities.referenceImages, 0);
+assert.strictEqual(comfyVideo.capabilities.startEndFrames, true);
+// referencesVia is a video-only capability
+for (const p of [...img, ...aud]) {
+  assert.strictEqual(p.capabilities.referencesVia, undefined, `${p.id}: referencesVia is video-only`);
+}
 
 // profiles
 const profiles = manifests['profiles.json'].profiles;

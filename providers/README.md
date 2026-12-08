@@ -8,7 +8,7 @@ and must deep-match what each module exports.
 ```
 providers/
 ├── image/   fal.js  replicate.js  comfyui.js  harness-native.js
-├── video/   veo.js  kling.js  runway.js  seedance.js  fal.js
+├── video/   veo.js  kling.js  runway.js  seedance.js  fal.js  manual.js  comfyui.js
 ├── audio/   elevenlabs.js  fal.js  local.js  synth.js (+ synth/ Python package)
 ├── render/  blender-headless.js  blender-mcp.js   (pipeline: 3d projects)
 └── lib/     common.js   (shared helpers: env checks, records, polling)
@@ -66,6 +66,35 @@ module.exports = {
 - `harness-native` (image) and `local` (audio) have no API: `generate()`
   always returns a `dry_run` record whose notes instruct the harness/user to
   produce the asset.
+
+## Keyframe-conditioned video (`comfyui`)
+
+`video/comfyui.js` runs Wan 2.2 image-to-video 14B on a self-hosted ComfyUI.
+Its capabilities declare `referenceImages: 0` and `referencesVia: 'keyframes'`:
+the model takes no reference images, so the shot's references condition the
+keyframes instead, and `referenceBudget()` in `lib/common.js` leaves the video
+package unbudgeted (references ride along as provenance in
+`meta.references_used`; nothing but the keyframes is sent).
+
+- `compile()` builds the API-format graph of ComfyUI's "Wan 2.2 14B Image to
+  Video" template: high- and low-noise experts in two `KSamplerAdvanced`
+  passes, `WanImageToVideo` for a start frame or `WanFirstLastFrameToVideo`
+  when the package has an `end_frame`. 16 fps, frame count `4n+1` from
+  `duration_seconds` (5 s = 81 frames), and a size from Wan's trained tiers
+  only: `480p` (default) or `720p` per aspect ratio. A `WIDTHxHEIGHT`
+  resolution is the project's delivery size and maps to a tier (short side
+  >= 600 px -> 720p, else 480p); upscale to delivery in post. The seed is
+  `parameters.seed` or derived from the package hash, so reruns are
+  reproducible. Options: `resolution` forces a tier (e.g. `'480p'` for
+  drafts); `fast: false` drops the
+  LightX2V 4-step LoRAs for the full 20-step schedule; `files` overrides any
+  model file name; `workflow` replaces the graph (it must load the start
+  frame in node `"1"` and the end frame in node `"18"`).
+- Live `generate()` uploads the keyframes (`POST /upload/image`, resolved
+  from the working directory or the production root), queues the graph,
+  polls `/history`, downloads the clip from `/view` and returns it on
+  `_media`. Without a `start_frame` it fails before any network call and
+  points to `/generate-keyframes`. Cost is 0 (your GPU).
 
 ## Render providers (pipeline: 3d)
 

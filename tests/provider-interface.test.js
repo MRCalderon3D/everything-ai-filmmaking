@@ -1,6 +1,6 @@
 'use strict';
 /**
- * All 12 providers export the contracted interface; compile() produces a
+ * All providers export the contracted interface; compile() produces a
  * request spec from a schema-shaped prompt package; generate() defaults to
  * dry-run and returns a generation-record object without touching the
  * network.
@@ -172,7 +172,7 @@ async function main() {
   const all = listProviders();
   const providers = all.filter((p) => p.kind !== 'render');
   const renderProviders = all.filter((p) => p.kind === 'render');
-  assert.strictEqual(providers.length, 15, `expected 15 generation providers, got ${providers.length}`);
+  assert.strictEqual(providers.length, 16, `expected 16 generation providers, got ${providers.length}`);
   assert.deepStrictEqual(renderProviders.map((p) => p.id).sort(), ['blender-headless', 'blender-mcp']);
 
   const renderResults = {};

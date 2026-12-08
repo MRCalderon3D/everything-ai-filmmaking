@@ -20,7 +20,7 @@ const schemaLib = require('./lib/schema');
 const cameraMoves = require('./lib/camera-moves');
 const lensLanguage = require('./lib/lens-language');
 const compositionLanguage = require('./lib/composition-language');
-const { hashObject } = require('../providers/lib/common');
+const { hashObject, referenceBudget } = require('../providers/lib/common');
 
 const HELP = `
 compile-prompts.js — compile a shot into a prompt package for a provider.
@@ -207,9 +207,10 @@ function buildPromptPackage(shot, plan, refsManifest, providerId, kind, capabili
   const timing = shot.timing || {};
   const clipSeconds = (timing.duration_seconds || 5) +
     (timing.handles_before || 0) + (timing.handles_after || 0);
-  const capacity = typeof capabilities.referenceImages === 'number'
-    ? capabilities.referenceImages : Infinity;
-  const tag = providerId.toUpperCase().replace(/[^A-Z0-9_-]+/g, '-');
+  // Keyframe-conditioned providers are unbudgeted here: references ride
+  // along as provenance and the keyframe (image) step enforces the budget.
+  const capacity = referenceBudget(capabilities);
+  const tag =providerId.toUpperCase().replace(/[^A-Z0-9_-]+/g, '-');
   const pkg = {
     id: `PP_${shot.id}_${tag}`,
     shot: shot.id,

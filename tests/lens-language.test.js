@@ -55,5 +55,8 @@ assert.strictEqual(lens.lensPolicy('runway', 'video'), 'keyframe_only');
 assert.strictEqual(lens.lensPolicy('runway', 'image'), 'text');
 assert.strictEqual(lens.lensPolicy('veo', 'video'), 'text');
 assert.strictEqual(lens.lensPolicy('fal', 'image'), 'text');
+// Local Wan 2.2 I2V is keyframe-conditioned; the comfyui IMAGE provider is not.
+assert.strictEqual(lens.lensPolicy('comfyui', 'video'), 'keyframe_only');
+assert.strictEqual(lens.lensPolicy('comfyui', 'image'), 'text');
 
 console.log('lens-language: OK');

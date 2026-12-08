@@ -164,7 +164,7 @@ scripts/      Node >= 18, zero-dep tooling: install, doctor, validate,
               sync-harnesses, create-project, compile-prompts, build-board,
               build-reference-plan, generate-assets, check-continuity
 providers/    image: fal, replicate, comfyui, harness-native
-              video: veo, kling, runway, seedance, fal
+              video: veo, kling, runway, seedance, fal, manual, comfyui
               audio: elevenlabs, fal, local
 hooks/        validate-after-write, protect-approved-assets,
               detect-continuity-drift, require-cost-confirmation
@@ -196,11 +196,26 @@ generation requires the provider's env var and an explicit `--live` flag:
 | runway | video | `RUNWAY_API_KEY` |
 | seedance | video | `ARK_API_KEY` |
 | manual | video | — (hand generation in any web UI, e.g. Higgsfield: the scaffold hands you prompt + reference files + frames) |
+| comfyui | video | `COMFYUI_HOST` (local Wan 2.2 image-to-video on your own GPU; keyframe-conditioned, no per-clip cost) |
 | elevenlabs | audio | `ELEVENLABS_API_KEY` |
 | local | audio | — |
 | synth | audio | — (score, effects and mix rendered locally in Blender's Python) |
 | blender-headless | render | — (optional `BLENDER_PATH`; otherwise the newest install is used) |
 | blender-mcp | render | — (a live Blender running the MCP for Blender server) |
+
+### Local video on your own GPU (`comfyui`)
+
+The `comfyui` video provider drives Wan 2.2 image-to-video (14B) on a ComfyUI
+you run yourself — no API key, no per-clip bill. It is **keyframe-conditioned**
+(`referencesVia: keyframes` in its capabilities): the shot's references go into
+the start (and optional end) keyframe at `/generate-keyframes`, and the clip is
+animated from those approved frames with a motion-first prompt. It needs the
+model files from ComfyUI's "Wan 2.2 14B Image to Video" template; a 16 GB GPU
+renders a 5-second 832×480 clip in a few minutes with the default 4-step LoRAs.
+
+```bash
+COMFYUI_HOST=127.0.0.1:8188 node scripts/generate-assets.js --shot <shot.yaml> --provider comfyui --kind video --live --yes
+```
 
 ## Principles
 

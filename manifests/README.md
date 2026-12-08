@@ -13,7 +13,7 @@ prose — `docs/conventions.md` describes the contract, these files enforce it.
 | `commands.json` | Every command: `name`, `file`, `description`, plus `agents[]` and `skills[]` mirroring the command → agent → skill map in `docs/conventions.md`. |
 | `skills.json` | Every skill: `name`, `file`, `description`, `category` (story · visual · production · generation · post). |
 | `image-providers.json` | Image backends (fal, replicate, comfyui, harness-native): `id`, `file`, `label`, `env`, `capabilities`. |
-| `video-providers.json` | Video backends (veo, kling, runway, seedance, fal): same shape, capabilities include `maxDurationSeconds`, `startEndFrames`, `audio`. |
+| `video-providers.json` | Video backends (veo, kling, runway, seedance, fal, manual, comfyui): same shape, capabilities include `maxDurationSeconds`, `startEndFrames`, `audio`, and optionally `referencesVia: "keyframes"` for keyframe-conditioned providers. |
 | `audio-providers.json` | Audio backends (elevenlabs, fal, local, synth): same shape. |
 | `render-providers.json` | Render backends for `pipeline: 3d` (blender-headless, blender-mcp): same shape, capabilities list `engines`, `devices` and `live`. |
 | `profiles.json` | Install profiles (`full`, `writing-room`, `previs`, `generation`, `animation-3d`) listing included commands/agents/skills. Consumed by `scripts/install.js`. |

@@ -50,7 +50,8 @@ Options:
 /** Approximate 2025 list prices (USD). Estimates only — verify with your provider. */
 const COST_TABLE = {
   image: { fal: 0.025, replicate: 0.03, comfyui: 0, 'harness-native': 0 },
-  videoPerSecond: { veo: 0.5, kling: 0.28, runway: 0.05, seedance: 0.12, fal: 0.1 },
+  // comfyui runs on your own GPU: no per-second billing.
+  videoPerSecond: { veo: 0.5, kling: 0.28, runway: 0.05, seedance: 0.12, fal: 0.1, comfyui: 0 },
   audioPer1kChars: { elevenlabs: 0.15, fal: 0.06, local: 0 },
 };
 
